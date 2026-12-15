@@ -29,7 +29,7 @@ main{padding:22px max(4vw,16px) 48px}
 .num{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font:700 18px "Barlow Condensed",sans-serif;display:grid;place-items:center}
 h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 12px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input[type=text],input[type=tel],input[type=email],input[type=number],textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+select,input[type=text],input[type=tel],input[type=email],input[type=number],textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
 textarea{min-height:84px;resize:vertical}
 input:focus,textarea:focus{outline:3px solid rgba(26,140,255,.45);border-color:var(--blue)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
@@ -130,7 +130,7 @@ h2.sec{font-size:28px;margin:34px 0 12px}
         <button type="button" data-v="Sandblast + powder coat" aria-pressed="false">Sandblast + coat</button>
         <button type="button" data-v="Sandblast only" aria-pressed="false">Sandblast only</button>
       </div>
-      <div id="colorWrap"><label for="color">Color</label><input id="color" type="text" placeholder="e.g. Gloss black, RAL 9005"></div>
+      <div id="colorWrap"><label for="colorSel">Color</label><select id="colorSel"><option value="">Pick a color (top 50 used)…</option><option value="BLACK-SUPER GLOSS AMER">BLACK-SUPER GLOSS AMER</option><option value="WHITE-CRYSTAL RAL 9003 APC">WHITE-CRYSTAL RAL 9003 APC</option><option value="BLACK-SUPER SATIN AMER">BLACK-SUPER SATIN AMER</option><option value="BLACK-SUPER MATTE AMER">BLACK-SUPER MATTE AMER</option><option value="BLACK-TEXTURE AMER">BLACK-TEXTURE AMER</option><option value="BLACK-RIVER APC">BLACK-RIVER APC</option><option value="ORANGE-SOUTHWEST">ORANGE-SOUTHWEST</option><option value="SILVER-1000 TCI (Silver Hi-Temp)">SILVER-1000 TCI (Silver Hi-Temp)</option><option value="WHITE-OYSTER RAL 1013">WHITE-OYSTER RAL 1013</option><option value="CLEAR-VISION NIC">CLEAR-VISION NIC</option><option value="WHITE-WET">WHITE-WET</option><option value="BLACK-SEMI GLOSS IFS">BLACK-SEMI GLOSS IFS</option><option value="YELLOW-SAFETY">YELLOW-SAFETY</option><option value="BLACK-SUPER JET RAL 9005">BLACK-SUPER JET RAL 9005</option><option value="BLACK-ULTRA MATTE II">BLACK-ULTRA MATTE II</option><option value="BLACK-EXTREME HI TEMP">BLACK-EXTREME HI TEMP</option><option value="GREY-LIGHT RAL 7035">GREY-LIGHT RAL 7035</option><option value="BLACK-DIAMOND TEXT NIC">BLACK-DIAMOND TEXT NIC</option><option value="BRONZE-BILLINGS TEXTURE">BRONZE-BILLINGS TEXTURE</option><option value="GREY-ANSI 49">GREY-ANSI 49</option><option value="SILVER-BENGAL TIG">SILVER-BENGAL TIG</option><option value="GREEN-SCOTCHKOTE 134">GREEN-SCOTCHKOTE 134</option><option value="VEIN-SILVER ARTERY PRISM">VEIN-SILVER ARTERY PRISM</option><option value="YELLOW-DAFFODIL RAL 1007">YELLOW-DAFFODIL RAL 1007</option><option value="RED-WHEEL NIC">RED-WHEEL NIC</option><option value="GREY-ANSI 70">GREY-ANSI 70</option><option value="BRONZE-OIL RUB PRISM">BRONZE-OIL RUB PRISM</option><option value="BROWN-WALNUT TEXT">BROWN-WALNUT TEXT</option><option value="WHITE-TEXTURE">WHITE-TEXTURE</option><option value="CHROME-SUPER PLUS">CHROME-SUPER PLUS</option><option value="CLEAR-SATIN">CLEAR-SATIN</option><option value="WHITE-007">WHITE-007</option><option value="GREY-FORD CARBONOIZED NIC">GREY-FORD CARBONOIZED NIC</option><option value="YELLOW-GOLDEN RAL 1004">YELLOW-GOLDEN RAL 1004</option><option value="BRONZE-STATUARY TIG">BRONZE-STATUARY TIG</option><option value="BROWN-TERRA RAL 8028">BROWN-TERRA RAL 8028</option><option value="TAN-FED STD 20475">TAN-FED STD 20475</option><option value="TAN-LIGHT IVORY RAL 1015">TAN-LIGHT IVORY RAL 1015</option><option value="WHITE-TRUCK (AUTOCAR)">WHITE-TRUCK (AUTOCAR)</option><option value="BLACK-SPLATTER (WRINKLE)">BLACK-SPLATTER (WRINKLE)</option><option value="GREEN-EVERGREEN">GREEN-EVERGREEN</option><option value="GREY-TELEGREY 4 RAL 7047">GREY-TELEGREY 4 RAL 7047</option><option value="SILVER-QUICKSILVER II">SILVER-QUICKSILVER II</option><option value="BLACK-SUPER GRIP NIC">BLACK-SUPER GRIP NIC</option><option value="BLUE-ILLUSION BERG NIC">BLUE-ILLUSION BERG NIC</option><option value="BRONZE-ELITE">BRONZE-ELITE</option><option value="BRONZE-HIGHLAND">BRONZE-HIGHLAND</option><option value="GREY-TRAFFIC B RAL7043">GREY-TRAFFIC B RAL7043</option><option value="ORANGE-ARROW">ORANGE-ARROW</option><option value="VEIN-EXT MED SILVER">VEIN-EXT MED SILVER</option><option value="__custom">✏️ Custom color…</option></select><input id="color" type="text" placeholder="Type the custom color, e.g. RAL 6005 moss green" hidden style="margin-top:8px"></div>
       <div class="yn" id="maskYN"><span>Any special masking?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
       <textarea id="maskNotes" placeholder="What gets masked — threads, holes, faces…" hidden></textarea>
       <div class="yn" id="instYN"><span>Any special instructions?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
@@ -200,7 +200,7 @@ async function api(action,data,pin){
 }
 const st={cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
 let customers=[],saving=false;
-const DK="ics-intake-draft-v2",FIELDS=["cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
+const DK="ics-intake-draft-v2",FIELDS=["colorSel","cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
 
 function newJob(){const d=new Date(),p=n=>String(n).padStart(2,"0");st.job="D-"+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+Math.floor(10+Math.random()*90);$("tJob").textContent="Job "+st.job}
 
@@ -220,6 +220,7 @@ function restoreDraft(){try{
   FIELDS.forEach(id=>{if(f[id]!=null)$(id).value=f[id]});
   st.cust=d.cust||null;st.isNew=!!d.isNew;$("custNew").hidden=!st.isNew;
   st.finish=d.finish||"Powder coat";st.mask=d.mask||"no";st.inst=d.inst||"no";applyToggles();
+  syncColor();
   st.photos=Array.isArray(d.photos)?d.photos:[];drawThumbs();
   if(d.job){st.job=d.job;$("tJob").textContent="Job "+st.job}
   setStatus("Picked up where you left off.");return true;
@@ -247,6 +248,8 @@ function tag(){
   saveDraft();
 }
 FIELDS.forEach(id=>$(id).addEventListener("input",tag));
+function syncColor(){const v=$("colorSel").value,c=v==="__custom";$("color").hidden=!c;if(!c)$("color").value=v;}
+$("colorSel").addEventListener("change",()=>{syncColor();if($("colorSel").value==="__custom"){$("color").value="";$("color").focus()}tag()});
 
 /* ---------- toggles ---------- */
 function seg(g,key){$(g).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st[key]=b.dataset.v;applyToggles();tag()})}
@@ -362,7 +365,7 @@ $("f").addEventListener("submit",async e=>{
   saving=false;tag();
 });
 function reset(){
-  FIELDS.forEach(id=>$(id).value="");$("parts").value=1;
+  FIELDS.forEach(id=>$(id).value="");$("parts").value=1;$("color").hidden=true;
   st.cust=null;st.isNew=false;st.photos=[];st.finish="Powder coat";st.mask="no";st.inst="no";
   $("custNew").hidden=true;custNote("");note("");applyToggles();drawThumbs();newJob();
   try{localStorage.removeItem(DK)}catch(e){}
