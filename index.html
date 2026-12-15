@@ -1,0 +1,395 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICS Drop-Off Intake</title>
+<link rel="icon" href="logo.png">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecee;--panel:#fff;--ink:#16191c;--mute:#5b646c;--line:#cfd5da;--band:#1d2226;--blue:#1a8cff;--blue-ink:#0062d1;--red:#d81f26;--tag:#eef5ff;--ok:#1f7a3a;--bad:#b42318}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{background:linear-gradient(180deg,#f3f5f7 0%,#d5dadf 55%,#bcc3ca 100%);border-bottom:4px solid var(--red);padding:18px max(4vw,16px)}
+.hwrap,.wrap{max-width:1240px;margin:0 auto}
+.hwrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:clamp(96px,14vw,150px);height:auto;display:block}
+h1{font:700 clamp(30px,5vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:#454e56;margin:2px 0 0}
+.count{font:600 18px "Barlow Condensed",sans-serif;background:rgba(255,255,255,.65);border:1px solid #aab2ba;border-radius:8px;padding:8px 14px}
+.count b{color:var(--red);font-size:26px;margin-right:6px}
+main{padding:22px max(4vw,16px) 48px}
+.grid{display:grid;gap:22px}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0;padding-top:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font:700 18px "Barlow Condensed",sans-serif;display:grid;place-items:center}
+h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 12px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=email],input[type=number],textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid rgba(26,140,255,.45);border-color:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.search{position:relative}
+.results{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--panel);border:1.5px solid var(--line);border-radius:8px;margin-top:4px;max-height:320px;overflow-y:auto;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 12px;color:var(--ink);font:16px Barlow,sans-serif;min-height:48px}
+.results button:active{background:var(--tag)}
+.results small{display:block;color:var(--mute);font-size:13px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.note.warn{color:var(--bad)}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--tag);color:var(--blue-ink);margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.yn button{font:600 16px Barlow,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 16px;min-height:46px}
+.seg button[aria-pressed=true],.yn button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.yn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.yn span{font-weight:600;flex:1 1 180px}
+.stepper{display:flex;align-items:center;gap:8px;max-width:220px}
+.stepper button{width:46px;height:46px;flex:none;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font:700 22px Barlow,sans-serif}
+.stepper input{text-align:center;font-weight:600}
+.photo{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:10px;min-height:96px;font:600 17px Barlow,sans-serif;color:var(--ink);background:var(--bg)}
+.alt{display:inline-block;margin-top:10px;font-weight:600;color:var(--blue-ink);text-decoration:underline;position:relative}
+.alt input{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumbs figure{position:relative;margin:0;width:110px;height:82px;border-radius:6px;overflow:hidden;background:var(--line)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px}
+.camov{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.camov[hidden]{display:none}
+.camov video{flex:1;min-height:0;width:100%;object-fit:contain}
+.camov .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 24px;color:#fff;font-weight:600;font-size:18px}
+.shot{width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:var(--blue)}
+.shot:active{transform:scale(.92)}
+.camov .done{justify-self:end;font:700 20px "Barlow Condensed",sans-serif;background:#fff;color:#000;border:0;border-radius:10px;padding:12px 24px}
+.gate{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;place-items:center;padding:24px}
+.gate[hidden]{display:none}
+.gate .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:380px;width:100%;text-align:center}
+.gate img{width:160px}
+.gate input{text-align:center;font-size:28px;letter-spacing:.3em;margin:14px 0}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60;transition:opacity .25s}
+.tag{background:var(--tag);border:1.5px solid #8cbcef;border-radius:10px;position:relative;padding:22px 20px 20px;overflow:hidden}
+.tag .stripe{position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,var(--blue) 0 12px,#c3cad1 12px 24px)}
+.tag h3{font:700 28px/1.05 "Barlow Condensed",sans-serif;margin:6px 0 2px;overflow-wrap:anywhere}
+.jno{font:600 15px "Barlow Condensed",sans-serif;color:var(--red)}
+.tag dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:14px 0 0;font-size:15px}
+.tag dt{color:var(--mute)}.tag dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.ph{margin-top:14px;aspect-ratio:4/3;border-radius:8px;background:#dde3e8;display:grid;place-items:center;color:var(--mute);font-size:14px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.submit{display:block;width:100%;margin-top:16px;font:700 22px "Barlow Condensed",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:10px;min-height:60px}
+.submit:disabled{opacity:.5}
+.status{margin-top:10px;font-weight:600;min-height:1.5em}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.missing{font-size:14px;color:var(--mute);margin-top:8px}
+h2.sec{font-size:28px;margin:34px 0 12px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row b{display:block}.row small{color:var(--mute);font-size:14px}
+.st{font-weight:600;font-size:14px;border-radius:99px;padding:3px 10px;background:var(--tag);color:var(--blue-ink);white-space:nowrap}
+.st.done{background:#e1f2e6;color:var(--ok)}
+.empty{color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand"><img class="logo" id="logo" src="logo.png" alt="ICS"><div><h1>ICS Drop-Off Intake</h1><p class="sub">Industrial Coating Solutions · Billings</p></div></div>
+  <div class="count"><b id="todayN">0</b>dropped off today</div>
+</div></header>
+
+<main><div class="wrap">
+<form id="f" class="grid" autocomplete="off" novalidate>
+  <div class="panel">
+    <div class="step"><div class="num">1</div><div>
+      <h2>Customer</h2>
+      <label for="cust">Start typing the company or name</label>
+      <div class="search"><input id="cust" type="text" placeholder="e.g. Split Mountain"><div id="results" class="results" hidden></div></div>
+      <p id="custNote" class="note"></p>
+      <div id="custNew" class="pill" hidden>New customer — Claude will add them to QuickBooks</div>
+      <div class="two">
+        <div><label for="phone">Phone (check it's right)</label><input id="phone" type="tel" inputmode="tel"></div>
+        <div><label for="email">Email</label><input id="email" type="email" inputmode="email"></div>
+      </div>
+      <label for="dropper">Dropped off by</label>
+      <input id="dropper" type="text" placeholder="Driver or contact name">
+    </div></div>
+
+    <div class="step"><div class="num">2</div><div>
+      <h2>What's coming in</h2>
+      <label for="parts">Number of parts</label>
+      <div class="stepper"><button type="button" data-d="-1" aria-label="One fewer">−</button><input id="parts" type="number" inputmode="numeric" min="1" value="1"><button type="button" data-d="1" aria-label="One more">+</button></div>
+      <label for="desc">What is it?</label>
+      <div class="search"><input id="desc" type="text" placeholder="Start typing: bumper, rims, patio table…"><div id="sugg" class="results" hidden></div></div>
+      <p class="note">Pick from the list or type anything. Add another item after a comma.</p>
+    </div></div>
+
+    <div class="step"><div class="num">3</div><div>
+      <h2>Finish</h2>
+      <div class="seg" id="finish">
+        <button type="button" data-v="Powder coat" aria-pressed="true">Powder coat</button>
+        <button type="button" data-v="Sandblast + powder coat" aria-pressed="false">Sandblast + coat</button>
+        <button type="button" data-v="Sandblast only" aria-pressed="false">Sandblast only</button>
+      </div>
+      <div id="colorWrap"><label for="color">Color</label><input id="color" type="text" placeholder="e.g. Gloss black, RAL 9005"></div>
+      <div class="yn" id="maskYN"><span>Any special masking?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
+      <textarea id="maskNotes" placeholder="What gets masked — threads, holes, faces…" hidden></textarea>
+      <div class="yn" id="instYN"><span>Any special instructions?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
+      <textarea id="instNotes" placeholder="Rush, hang points, call before blasting…" hidden></textarea>
+    </div></div>
+
+    <div class="step"><div class="num">4</div><div>
+      <h2>Photo of the load</h2>
+      <button type="button" class="photo" id="camBtn">📷 Take a photo on the truck or trailer</button>
+      <input id="cap" type="file" accept="image/*" capture="environment" hidden>
+      <label class="alt" for="pick"><input id="pick" type="file" accept="image/*" multiple>Or pick photos from the gallery</label>
+      <div class="thumbs" id="thumbs"></div>
+      <p id="photoNote" class="note"></p>
+    </div></div>
+  </div>
+
+  <aside class="side">
+    <div class="tag">
+      <div class="stripe"></div>
+      <div class="jno" id="tJob"></div>
+      <h3 id="tCust">Customer</h3>
+      <dl>
+        <dt>Parts</dt><dd id="tParts">1</dd>
+        <dt>Item</dt><dd id="tDesc">—</dd>
+        <dt>Finish</dt><dd id="tFinish">Powder coat</dd>
+        <dt>Masking</dt><dd id="tMask">None</dd>
+        <dt>Notes</dt><dd id="tInst">None</dd>
+        <dt>Phone</dt><dd id="tPhone">—</dd>
+      </dl>
+      <div class="ph" id="tPh">No photo yet</div>
+    </div>
+    <button class="submit" id="go" type="submit">Submit drop-off</button>
+    <div class="missing" id="missing"></div>
+    <div class="status" id="status" role="status"></div>
+  </aside>
+</form>
+
+<h2 class="sec" style="font:700 28px/1.1 'Barlow Condensed',sans-serif">Recent drop-offs</h2>
+<div class="list" id="recent"><div class="empty">Loading recent drop-offs…</div></div>
+</div></main>
+
+<div id="camov" class="camov" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="bar"><span id="camN"></span><button type="button" id="shot" class="shot" aria-label="Take photo"></button><button type="button" id="camDone" class="done">Done</button></div>
+</div>
+<div class="flash" id="flash"></div>
+<div class="gate" id="gate" hidden><div class="card">
+  <img src="logo.png" alt="ICS">
+  <h2>Shop PIN</h2>
+  <p class="note">Enter the shop PIN once to set up this tablet.</p>
+  <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+  <button type="button" class="submit" id="pinGo">Unlock</button>
+  <p class="note warn" id="pinNote"></p>
+</div></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const API="https://script.google.com/macros/s/AKfycby9HqPgU7Cebu8vOzeerEeiQvIj_WhVonBmz0kVKCwrVt8f1M5QkG87k046cqQFhqwtAw/exec";
+const PK="ics-intake-pin";
+function getPin(){try{return localStorage.getItem(PK)||""}catch(e){return ""}}
+async function api(action,data,pin){
+  const r=await fetch(API,{method:"POST",body:JSON.stringify({action,data,pin:pin||getPin()})});
+  const j=await r.json();
+  if(!j.ok){const err=new Error(j.error||"failed");err.code=j.error;throw err}
+  return j.data!==undefined?j.data:j;
+}
+const st={cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
+let customers=[],saving=false;
+const DK="ics-intake-draft-v2",FIELDS=["cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
+
+function newJob(){const d=new Date(),p=n=>String(n).padStart(2,"0");st.job="D-"+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+Math.floor(10+Math.random()*90);$("tJob").textContent="Job "+st.job}
+
+/* ---------- draft: survives a reload ---------- */
+function saveDraft(){
+  const f={};FIELDS.forEach(id=>f[id]=$(id).value);
+  const base={t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,f};
+  try{localStorage.setItem(DK,JSON.stringify({...base,photos:st.photos}))}
+  catch(e){try{localStorage.setItem(DK,JSON.stringify(base))}catch(x){}}
+}
+function setSeg(g,v){$(g).querySelectorAll("button[data-v]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v))}
+function applyToggles(){setSeg("finish",st.finish);setSeg("maskYN",st.mask);setSeg("instYN",st.inst);
+  $("colorWrap").hidden=st.finish==="Sandblast only";$("maskNotes").hidden=st.mask!=="yes";$("instNotes").hidden=st.inst!=="yes"}
+function restoreDraft(){try{
+  const d=JSON.parse(localStorage.getItem(DK)||"null");if(!d||Date.now()-d.t>12*3600e3)return false;
+  const f=d.f||{};if(!(f.cust||f.desc||f.phone||f.color||(d.photos&&d.photos.length)))return false;
+  FIELDS.forEach(id=>{if(f[id]!=null)$(id).value=f[id]});
+  st.cust=d.cust||null;st.isNew=!!d.isNew;$("custNew").hidden=!st.isNew;
+  st.finish=d.finish||"Powder coat";st.mask=d.mask||"no";st.inst=d.inst||"no";applyToggles();
+  st.photos=Array.isArray(d.photos)?d.photos:[];drawThumbs();
+  if(d.job){st.job=d.job;$("tJob").textContent="Job "+st.job}
+  setStatus("Picked up where you left off.");return true;
+}catch(e){return false}}
+
+/* ---------- live tag ---------- */
+function tag(){
+  const name=$("cust").value.trim(),c=$("color").value.trim();
+  $("tCust").textContent=name||"Customer";
+  $("tParts").textContent=$("parts").value||"—";
+  $("tDesc").textContent=$("desc").value.trim()||"—";
+  $("tFinish").textContent=st.finish+(st.finish!=="Sandblast only"&&c?" · "+c:"");
+  $("tMask").textContent=st.mask==="yes"?($("maskNotes").value.trim()||"Yes — add details"):"None";
+  $("tInst").textContent=st.inst==="yes"?($("instNotes").value.trim()||"Yes — add details"):"None";
+  $("tPhone").textContent=$("phone").value.trim()||"—";
+  const ph=$("tPh");ph.textContent="";
+  if(st.photos[0]){const i=document.createElement("img");i.src=st.photos[0];i.alt="Load photo";ph.appendChild(i)}else ph.textContent="No photo yet";
+  const miss=[];
+  if(!name)miss.push("customer");
+  if(!(+$("parts").value>0))miss.push("part count");
+  if(st.finish!=="Sandblast only"&&!c)miss.push("color");
+  if(!st.photos.length)miss.push("photo");
+  $("missing").textContent=miss.length?"Still needed: "+miss.join(", "):"";
+  $("go").disabled=!!miss.length||saving;
+  saveDraft();
+}
+FIELDS.forEach(id=>$(id).addEventListener("input",tag));
+
+/* ---------- toggles ---------- */
+function seg(g,key){$(g).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st[key]=b.dataset.v;applyToggles();tag()})}
+seg("finish","finish");seg("maskYN","mask");seg("instYN","inst");
+document.querySelectorAll(".stepper button").forEach(b=>b.addEventListener("click",()=>{$("parts").value=Math.max(1,(+$("parts").value||0)+(+b.dataset.d));tag()}));
+
+/* ---------- customer search ---------- */
+const res=$("results");
+function custNote(t,warn){$("custNote").textContent=t||"";$("custNote").className="note"+(warn?" warn":"")}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+$("cust").addEventListener("input",()=>{
+  st.cust=null;st.isNew=false;$("custNew").hidden=true;
+  const q=$("cust").value.trim();if(q.length<2){res.hidden=true;return}
+  const words=q.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+  const hits=customers.filter(c=>{const h=norm(c.name+" "+c.contact+" "+c.phone);return words.every(w=>h.includes(w))}).slice(0,8);
+  res.textContent="";
+  hits.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c.name;
+    const s=document.createElement("small");s.textContent=[c.contact,c.phone,c.email].filter(Boolean).join(" · ");b.appendChild(s);
+    b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>pick(c));res.appendChild(b)});
+  const n=document.createElement("button");n.type="button";n.textContent="+ New customer: "+q;
+  n.addEventListener("mousedown",e=>e.preventDefault());
+  n.addEventListener("click",()=>{st.cust=null;st.isNew=true;$("custNew").hidden=false;res.hidden=true;tag();$("phone").focus()});
+  res.appendChild(n);res.hidden=false;
+});
+$("cust").addEventListener("blur",()=>setTimeout(()=>{res.hidden=true;if(!st.cust&&$("cust").value.trim()){st.isNew=true;$("custNew").hidden=false;tag()}},200));
+function pick(c){
+  st.cust={id:c.id,name:c.name};st.isNew=false;$("custNew").hidden=true;
+  $("cust").value=c.name;$("phone").value=c.phone||"";$("email").value=c.email||"";
+  if(c.contact&&!$("dropper").value)$("dropper").value=c.contact;
+  res.hidden=true;custNote("From QuickBooks. Double-check the phone number.");tag();
+}
+
+/* ---------- walk-in items ---------- */
+const CAT=[["Flatbed","flatbed truck bed"],["Trailer","trailer"],["Headache rack","headache rack truck"],["Bumper with full grille guard","bumper front grille guard"],["Bumper without grille guard","bumper front"],["Pre-runner bumper","bumper prerunner pre-runner"],["Rear bumper","bumper rear back"],["Rims 15–16 in","rims wheels 15 16"],["Rims 17 in","rims wheels 17"],["Rims 18–20 in","rims wheels 18 19 20"],["Rims 20–22 in","rims wheels 20 21 22"],["Rims 24 in+","rims wheels 24 26"],["Running boards","running boards steps nerf bars"],["Rock sliders","rock sliders"],["Roof rack","roof rack"],["Automotive brackets","brackets automotive bracket"],["Valve covers","valve covers engine"],["Motorcycle frame","motorcycle frame bike"],["Motorcycle parts","motorcycle parts bike"],["Patio table","patio table furniture"],["Patio chairs","patio chairs chair furniture"],["Patio bench","patio bench furniture"],["Bistro set","patio bistro furniture"],["Handrail","handrail railing rail"],["Stair stringers","stair stringers stairs"],["Chimney cap","chimney cap"],["Gate","gate"],["Fence panels","fence panels"],["Mailbox / post","mailbox post"],["Fire pit","fire pit"],["Grill / smoker","grill smoker bbq"],["Sign","sign signs"],["Light fixtures","light fixtures lamp"],["Structural steel","structural steel beams beam"],["Equipment parts","equipment parts frame"],["Tank","tank tanks"],["Miscellaneous","misc miscellaneous other"]];
+const sugg=$("sugg");
+function lastSeg(v){const i=v.lastIndexOf(",");return{head:i<0?"":v.slice(0,i+1)+" ",seg:(i<0?v:v.slice(i+1)).trim()}}
+$("desc").addEventListener("input",()=>{
+  const q=lastSeg($("desc").value).seg.toLowerCase().replace(/^\d+\s*/,"");
+  if(q.length<2){sugg.hidden=true;return}
+  const hits=CAT.filter(([n,k])=>n.toLowerCase().includes(q)||k.split(" ").some(w=>w.startsWith(q))).slice(0,8);
+  sugg.textContent="";if(!hits.length){sugg.hidden=true;return}
+  hits.forEach(([n])=>{const b=document.createElement("button");b.type="button";b.textContent=n;
+    b.addEventListener("mousedown",e=>e.preventDefault());
+    b.addEventListener("click",()=>{const {head,seg}=lastSeg($("desc").value);const qty=(seg.match(/^\d+\s*/)||[""])[0];$("desc").value=head+qty+n;sugg.hidden=true;tag();$("desc").focus()});
+    sugg.appendChild(b)});
+  sugg.hidden=false;
+});
+$("desc").addEventListener("blur",()=>setTimeout(()=>{sugg.hidden=true},200));
+
+/* ---------- photos ---------- */
+const MAXW=1600;
+function drawThumbs(){
+  const t=$("thumbs");t.textContent="";
+  st.photos.forEach((u,i)=>{const f=document.createElement("figure");const im=document.createElement("img");im.src=u;im.alt="Photo "+(i+1);f.appendChild(im);
+    const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Remove photo");
+    x.addEventListener("click",()=>{st.photos.splice(i,1);drawThumbs();tag()});f.appendChild(x);t.appendChild(f)});
+}
+function canvasToUrl(src,w,h){const s=Math.min(1,MAXW/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(src,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.8);c.width=c.height=0;return u}
+function addUrl(u){if(st.photos.length>=12){note("That's 12 photos — the most one drop-off can hold.",true);return}st.photos.push(u);drawThumbs();tag()}
+function note(t,warn){$("photoNote").textContent=t||"";$("photoNote").className="note"+(warn?" warn":"")}
+
+let stream=null,shots=0;
+async function openCam(){
+  note("");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){note("This browser can't open the camera here. Use 'pick photos from the gallery'.",true);return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440}},audio:false})}
+  catch(e){note(e&&e.name==="NotAllowedError"?"Camera is blocked. Tap the icon left of the web address → Permissions → Camera → Allow, then try again.":"The camera didn't open. Close other apps that use the camera and try again.",true);return}
+  shots=0;$("camN").textContent="";$("vid").srcObject=stream;$("camov").hidden=false;$("vid").play().catch(()=>{});
+}
+function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null;$("camov").hidden=true}
+function snap(){const v=$("vid");if(!v.videoWidth)return;addUrl(canvasToUrl(v,v.videoWidth,v.videoHeight));shots++;$("camN").textContent=shots+" taken";
+  const fl=$("flash");fl.style.opacity=.8;setTimeout(()=>fl.style.opacity=0,120)}
+$("camBtn").addEventListener("click",openCam);
+$("shot").addEventListener("click",snap);
+$("camDone").addEventListener("click",closeCam);
+
+async function onFiles(e){
+  const files=[...e.target.files];e.target.value="";
+  for(const file of files){
+    try{
+      let u;
+      if(window.createImageBitmap){const bm=await createImageBitmap(file,{resizeWidth:MAXW,resizeQuality:"medium"});u=canvasToUrl(bm,bm.width,bm.height);bm.close&&bm.close()}
+      else{const url=URL.createObjectURL(file);const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});u=canvasToUrl(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url)}
+      addUrl(u);
+    }catch(err){note("One photo couldn't be read. Try another.",true)}
+  }
+}
+$("pick").addEventListener("change",onFiles);
+$("cap").addEventListener("change",onFiles);
+
+/* ---------- submit ---------- */
+function setStatus(t,cls){$("status").textContent=t;$("status").className="status "+(cls||"")}
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();tag();if($("go").disabled)return;
+  saving=true;tag();setStatus("Saving… (photos take a few seconds)");
+  const d={job:st.job,customer:$("cust").value.trim(),qbId:st.cust?st.cust.id:"",phone:$("phone").value.trim(),email:$("email").value.trim(),dropper:$("dropper").value.trim(),
+    parts:$("parts").value,item:$("desc").value.trim(),finish:st.finish,color:st.finish==="Sandblast only"?"":$("color").value.trim(),
+    masking:st.mask==="yes",maskNotes:st.mask==="yes"?$("maskNotes").value.trim():"",special:st.inst==="yes",instructions:st.inst==="yes"?$("instNotes").value.trim():"",photos:st.photos};
+  try{const r=await api("submit",d);setStatus("✓ Job "+r.job+" logged for "+d.customer+". It goes into QuickBooks and Tudo next.","ok");reset();loadRecent()}
+  catch(err){if(err.code==="pin"){lock();setStatus("Enter the shop PIN, then tap Submit again.","bad")}else setStatus("Didn't save — check the Wi-Fi and tap Submit again. Nothing was lost.","bad")}
+  saving=false;tag();
+});
+function reset(){
+  FIELDS.forEach(id=>$(id).value="");$("parts").value=1;
+  st.cust=null;st.isNew=false;st.photos=[];st.finish="Powder coat";st.mask="no";st.inst="no";
+  $("custNew").hidden=true;custNote("");note("");applyToggles();drawThumbs();newJob();
+  try{localStorage.removeItem(DK)}catch(e){}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- recent ---------- */
+function loadRecent(){
+  api("recent").then(rows=>{
+    const box=$("recent");box.textContent="";
+    const today=new Date().toLocaleDateString("en-US");
+    $("todayN").textContent=rows.filter(r=>String(r.when).indexOf(new Date().getMonth()+1+"/"+new Date().getDate()+"/")===0).length;
+    if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent="No drop-offs yet. The first one you submit shows up here.";box.appendChild(e);return}
+    rows.forEach(r=>{const row=document.createElement("div");row.className="row";
+      const mid=document.createElement("div");const b=document.createElement("b");b.textContent=r.customer||"Unknown customer";
+      const s=document.createElement("small");s.textContent=[r.job,r.when,(r.parts||"?")+" pcs",r.item,r.finish+(r.color?" · "+r.color:"")].filter(Boolean).join(" · ");mid.append(b,s);
+      const sp=document.createElement("span");const done=/entered|done/i.test(r.status);sp.className="st"+(done?" done":"");sp.textContent=r.status||"New";
+      row.append(mid,sp);box.appendChild(row)});
+  }).catch(()=>{$("recent").textContent="Couldn't load recent drop-offs."});
+}
+
+/* ---------- start ---------- */
+newJob();
+restoreDraft();
+tag();
+function boot(){
+  api("customers").then(c=>{customers=c||[];if(!customers.length)custNote("Customer list is empty — type the full name and Claude will match it.")}).catch(e=>{if(e.code==="pin")return lock();custNote("Couldn't load the customer list. Type the full name.",true)});
+  loadRecent();
+}
+function lock(){try{localStorage.removeItem(PK)}catch(e){}$("gate").hidden=false;$("pinIn").focus()}
+$("pinGo").addEventListener("click",async()=>{
+  const p=$("pinIn").value.trim();if(!p)return;$("pinNote").textContent="Checking…";
+  try{await api("ping",null,p);try{localStorage.setItem(PK,p)}catch(e){}$("gate").hidden=true;$("pinNote").textContent="";boot()}
+  catch(e){$("pinNote").textContent=e.code==="pin"?"That PIN isn't right.":"Can't reach the server — check the Wi-Fi."}
+});
+$("pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("pinGo").click()});
+if(getPin())boot();else lock();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft()});
+})();
+</script>
+</body>
+</html>
