@@ -70,6 +70,17 @@ input:focus,textarea:focus{outline:3px solid rgba(26,140,255,.45);border-color:v
 .gate .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:380px;width:100%;text-align:center}
 .gate img{width:160px}
 .gate input{text-align:center;font-size:28px;letter-spacing:.3em;margin:14px 0}
+.rushbtn{display:block;width:100%;margin-top:14px;font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.03em;background:#fff;color:var(--red);border:3px solid var(--red);border-radius:10px;min-height:56px;cursor:pointer}
+.rushbtn.on{background:var(--red);color:#fff}
+.rushbanner{display:none;background:var(--red);color:#fff;font:700 18px "Barlow Condensed",sans-serif;text-align:center;padding:6px;border-radius:6px;margin-bottom:8px}
+.rushbanner.on{display:block}
+.modal{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal .card{background:var(--panel);border-radius:14px;padding:24px;max-width:420px;width:100%;border-top:8px solid var(--red)}
+.modal h2{color:var(--red);margin-top:0}
+.modal .row2{display:flex;gap:10px;margin-top:16px}
+.modal .row2 button{flex:1;font:700 18px "Barlow Condensed",sans-serif;min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.modal .row2 .yes{background:var(--red);border-color:var(--red);color:#fff}
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60;transition:opacity .25s}
 .tag{background:var(--tag);border:1.5px solid #8cbcef;border-radius:10px;position:relative;padding:22px 20px 20px;overflow:hidden}
 .tag .stripe{position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,var(--blue) 0 12px,#c3cad1 12px 24px)}
@@ -157,6 +168,7 @@ h2.sec{font-size:28px;margin:34px 0 12px}
   <aside class="side">
     <div class="tag">
       <div class="stripe"></div>
+      <div class="rushbanner" id="tRush">🚨 RUSH</div>
       <div class="jno" id="tJob"></div>
       <h3 id="tCust">Customer</h3>
       <dl>
@@ -170,6 +182,7 @@ h2.sec{font-size:28px;margin:34px 0 12px}
       </dl>
       <div class="ph" id="tPh">No photo yet</div>
     </div>
+    <button type="button" class="rushbtn" id="rushBtn">🚨 RUSH THIS JOB</button>
     <button class="submit" id="go" type="submit">Submit drop-off</button>
     <div class="missing" id="missing"></div>
     <div class="status" id="status" role="status"></div>
@@ -185,6 +198,19 @@ h2.sec{font-size:28px;margin:34px 0 12px}
   <div class="bar"><span id="camN"></span><button type="button" id="shot" class="shot" aria-label="Take photo"></button><button type="button" id="camDone" class="done">Done</button></div>
 </div>
 <div class="flash" id="flash"></div>
+<div class="modal" id="rushM1" hidden><div class="card">
+  <h2>🚨 Rush job</h2>
+  <p><b>Rush fees may apply.</b> A rush job jumps ahead of the normal color schedule. Kellen and Mel get notified so it doesn't slip.</p>
+  <label for="rushDate">Needed by</label>
+  <input id="rushDate" type="date">
+  <p class="note warn" id="rushNote"></p>
+  <div class="row2"><button type="button" id="rushCancel1">Cancel</button><button type="button" class="yes" id="rushNext">Continue</button></div>
+</div></div>
+<div class="modal" id="rushM2" hidden><div class="card">
+  <h2>Are you sure?</h2>
+  <p id="rushConfirmText">Are you sure you want to rush this job?</p>
+  <div class="row2"><button type="button" id="rushCancel2">No, don't rush</button><button type="button" class="yes" id="rushYes">Yes, rush it</button></div>
+</div></div>
 <div class="gate" id="gate" hidden><div class="card">
   <img src="logo.png" alt="ICS">
   <h2>Shop PIN</h2>
@@ -206,7 +232,7 @@ async function api(action,data,pin){
   if(!j.ok){const err=new Error(j.error||"failed");err.code=j.error;throw err}
   return j.data!==undefined?j.data:j;
 }
-const st={loc:"",primer:false,cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
+const st={rush:false,rushDate:"",loc:"",primer:false,cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
 let customers=[],saving=false;
 const DK="ics-intake-draft-v2",FIELDS=["primerType","colorSel","cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
 
@@ -215,7 +241,7 @@ function newJob(){const d=new Date(),p=n=>String(n).padStart(2,"0");st.job=(st.l
 /* ---------- draft: survives a reload ---------- */
 function saveDraft(){
   const f={};FIELDS.forEach(id=>f[id]=$(id).value);
-  const base={loc:st.loc,primer:st.primer,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,f};
+  const base={rush:st.rush,rushDate:st.rushDate,loc:st.loc,primer:st.primer,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,f};
   try{localStorage.setItem(DK,JSON.stringify({...base,photos:st.photos}))}
   catch(e){try{localStorage.setItem(DK,JSON.stringify(base))}catch(x){}}
 }
@@ -228,6 +254,7 @@ function restoreDraft(){try{
   const f=d.f||{};if(!(f.cust||f.desc||f.phone||f.color||(d.photos&&d.photos.length)))return false;
   FIELDS.forEach(id=>{if(f[id]!=null)$(id).value=f[id]});
   st.cust=d.cust||null;st.isNew=!!d.isNew;$("custNew").hidden=!st.isNew;
+  st.rush=!!d.rush;st.rushDate=d.rushDate||"";
   if(d.loc)st.loc=d.loc;
   st.primer=!!d.primer;$("primer").checked=st.primer;
   st.finish=d.finish||"Powder coat";st.mask=d.mask||"no";st.inst=d.inst||"no";applyToggles();
@@ -241,6 +268,16 @@ function primerOn(){return st.primer&&st.finish!=="Sandblast only"}
 function finishText(){return st.finish+(primerOn()?" + PRIME COAT ("+$("primerType").value+")":"")}
 $("primer").addEventListener("change",()=>{st.primer=$("primer").checked;applyToggles();tag()});
 $("primerType").addEventListener("change",tag);
+function drawRush(){$("rushBtn").classList.toggle("on",st.rush);$("rushBtn").textContent=st.rush?"🚨 RUSH – needed by "+fmtDate(st.rushDate)+" (tap to remove)":"🚨 RUSH THIS JOB";$("tRush").classList.toggle("on",st.rush);$("tRush").textContent="🚨 RUSH – needed by "+fmtDate(st.rushDate)}
+function fmtDate(v){if(!v)return"";const [y,m,d]=v.split("-");return (+m)+"/"+(+d)+"/"+y.slice(2)}
+$("rushBtn").addEventListener("click",()=>{
+  if(st.rush){st.rush=false;st.rushDate="";drawRush();tag();return}
+  const t=new Date();$("rushDate").min=t.toISOString().slice(0,10);$("rushDate").value="";$("rushNote").textContent="";$("rushM1").hidden=false});
+$("rushCancel1").addEventListener("click",()=>{$("rushM1").hidden=true});
+$("rushNext").addEventListener("click",()=>{if(!$("rushDate").value){$("rushNote").textContent="Pick the date it's needed by.";return}
+  $("rushConfirmText").textContent="Are you sure you want to rush this job? Needed by "+fmtDate($("rushDate").value)+". Rush fees may apply.";$("rushM1").hidden=true;$("rushM2").hidden=false});
+$("rushCancel2").addEventListener("click",()=>{$("rushM2").hidden=true});
+$("rushYes").addEventListener("click",()=>{st.rush=true;st.rushDate=$("rushDate").value;$("rushM2").hidden=true;drawRush();tag()});
 /* ---------- live tag ---------- */
 function tag(){
   const name=$("cust").value.trim(),c=$("color").value.trim();
@@ -375,7 +412,7 @@ function setStatus(t,cls){$("status").textContent=t;$("status").className="statu
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();tag();if($("go").disabled)return;
   saving=true;tag();setStatus("Saving… (photos take a few seconds)");
-  const d={location:st.loc,job:st.job,customer:$("cust").value.trim(),qbId:st.cust?st.cust.id:"",phone:$("phone").value.trim(),email:$("email").value.trim(),dropper:$("dropper").value.trim(),
+  const d={rush:st.rush,rushDate:st.rushDate,location:st.loc,job:st.job,customer:$("cust").value.trim(),qbId:st.cust?st.cust.id:"",phone:$("phone").value.trim(),email:$("email").value.trim(),dropper:$("dropper").value.trim(),
     parts:$("parts").value,item:$("desc").value.trim(),finish:finishText(),primer:primerOn()?$("primerType").value:"",color:st.finish==="Sandblast only"?"":$("color").value.trim(),
     masking:st.mask==="yes",maskNotes:st.mask==="yes"?$("maskNotes").value.trim():"",special:st.inst==="yes",instructions:st.inst==="yes"?$("instNotes").value.trim():"",photos:st.photos};
   try{const r=await api("submit",d);setStatus("✓ Job "+r.job+" logged for "+d.customer+". It goes into QuickBooks and Tudo next.","ok");reset();loadRecent()}
@@ -384,7 +421,7 @@ $("f").addEventListener("submit",async e=>{
 });
 function reset(){
   FIELDS.forEach(id=>$(id).value="");$("parts").value=1;$("color").hidden=true;
-  st.cust=null;st.isNew=false;st.photos=[];st.primer=false;try{st.loc=localStorage.getItem(LK)||""}catch(x){}$("primer").checked=false;$("primerType").value="PRIMER-ZINC RICH";st.finish="Powder coat";st.mask="no";st.inst="no";
+  st.cust=null;st.isNew=false;st.photos=[];st.primer=false;st.rush=false;st.rushDate="";drawRush();try{st.loc=localStorage.getItem(LK)||""}catch(x){}$("primer").checked=false;$("primerType").value="PRIMER-ZINC RICH";st.finish="Powder coat";st.mask="no";st.inst="no";
   $("custNew").hidden=true;custNote("");note("");applyToggles();drawThumbs();newJob();
   try{localStorage.removeItem(DK)}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
@@ -410,6 +447,7 @@ try{st.loc=localStorage.getItem(LK)||""}catch(x){}
 newJob();
 restoreDraft();
 applyToggles();
+drawRush();
 tag();
 function boot(){
   api("customers").then(c=>{customers=c||[];if(!customers.length)custNote("Customer list is empty — type the full name and Claude will match it.")}).catch(e=>{if(e.code==="pin")return lock();custNote("Couldn't load the customer list. Type the full name.",true)});
