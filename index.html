@@ -44,6 +44,8 @@ input:focus,textarea:focus{outline:3px solid rgba(26,140,255,.45);border-color:v
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button,.yn button{font:600 16px Barlow,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 16px;min-height:46px}
 .seg button[aria-pressed=true],.yn button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.chk{display:flex;align-items:center;gap:12px;font-size:17px;margin:14px 0 4px;cursor:pointer}
+.chk input{width:26px;height:26px;accent-color:var(--blue)}
 .yn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .yn span{font-weight:600;flex:1 1 180px}
 .stepper{display:flex;align-items:center;gap:8px;max-width:220px}
@@ -131,6 +133,8 @@ h2.sec{font-size:28px;margin:34px 0 12px}
         <button type="button" data-v="Sandblast only" aria-pressed="false">Sandblast only</button>
       </div>
       <div id="colorWrap"><label for="colorSel">Color</label><select id="colorSel"><option value="">Pick a color (top 50 used)…</option><option value="BLACK-SUPER GLOSS AMER">BLACK-SUPER GLOSS AMER</option><option value="WHITE-CRYSTAL RAL 9003 APC">WHITE-CRYSTAL RAL 9003 APC</option><option value="BLACK-SUPER SATIN AMER">BLACK-SUPER SATIN AMER</option><option value="BLACK-SUPER MATTE AMER">BLACK-SUPER MATTE AMER</option><option value="BLACK-TEXTURE AMER">BLACK-TEXTURE AMER</option><option value="BLACK-RIVER APC">BLACK-RIVER APC</option><option value="ORANGE-SOUTHWEST">ORANGE-SOUTHWEST</option><option value="SILVER-1000 TCI (Silver Hi-Temp)">SILVER-1000 TCI (Silver Hi-Temp)</option><option value="WHITE-OYSTER RAL 1013">WHITE-OYSTER RAL 1013</option><option value="CLEAR-VISION NIC">CLEAR-VISION NIC</option><option value="WHITE-WET">WHITE-WET</option><option value="BLACK-SEMI GLOSS IFS">BLACK-SEMI GLOSS IFS</option><option value="YELLOW-SAFETY">YELLOW-SAFETY</option><option value="BLACK-SUPER JET RAL 9005">BLACK-SUPER JET RAL 9005</option><option value="BLACK-ULTRA MATTE II">BLACK-ULTRA MATTE II</option><option value="BLACK-EXTREME HI TEMP">BLACK-EXTREME HI TEMP</option><option value="GREY-LIGHT RAL 7035">GREY-LIGHT RAL 7035</option><option value="BLACK-DIAMOND TEXT NIC">BLACK-DIAMOND TEXT NIC</option><option value="BRONZE-BILLINGS TEXTURE">BRONZE-BILLINGS TEXTURE</option><option value="GREY-ANSI 49">GREY-ANSI 49</option><option value="SILVER-BENGAL TIG">SILVER-BENGAL TIG</option><option value="GREEN-SCOTCHKOTE 134">GREEN-SCOTCHKOTE 134</option><option value="VEIN-SILVER ARTERY PRISM">VEIN-SILVER ARTERY PRISM</option><option value="YELLOW-DAFFODIL RAL 1007">YELLOW-DAFFODIL RAL 1007</option><option value="RED-WHEEL NIC">RED-WHEEL NIC</option><option value="GREY-ANSI 70">GREY-ANSI 70</option><option value="BRONZE-OIL RUB PRISM">BRONZE-OIL RUB PRISM</option><option value="BROWN-WALNUT TEXT">BROWN-WALNUT TEXT</option><option value="WHITE-TEXTURE">WHITE-TEXTURE</option><option value="CHROME-SUPER PLUS">CHROME-SUPER PLUS</option><option value="CLEAR-SATIN">CLEAR-SATIN</option><option value="WHITE-007">WHITE-007</option><option value="GREY-FORD CARBONOIZED NIC">GREY-FORD CARBONOIZED NIC</option><option value="YELLOW-GOLDEN RAL 1004">YELLOW-GOLDEN RAL 1004</option><option value="BRONZE-STATUARY TIG">BRONZE-STATUARY TIG</option><option value="BROWN-TERRA RAL 8028">BROWN-TERRA RAL 8028</option><option value="TAN-FED STD 20475">TAN-FED STD 20475</option><option value="TAN-LIGHT IVORY RAL 1015">TAN-LIGHT IVORY RAL 1015</option><option value="WHITE-TRUCK (AUTOCAR)">WHITE-TRUCK (AUTOCAR)</option><option value="BLACK-SPLATTER (WRINKLE)">BLACK-SPLATTER (WRINKLE)</option><option value="GREEN-EVERGREEN">GREEN-EVERGREEN</option><option value="GREY-TELEGREY 4 RAL 7047">GREY-TELEGREY 4 RAL 7047</option><option value="SILVER-QUICKSILVER II">SILVER-QUICKSILVER II</option><option value="BLACK-SUPER GRIP NIC">BLACK-SUPER GRIP NIC</option><option value="BLUE-ILLUSION BERG NIC">BLUE-ILLUSION BERG NIC</option><option value="BRONZE-ELITE">BRONZE-ELITE</option><option value="BRONZE-HIGHLAND">BRONZE-HIGHLAND</option><option value="GREY-TRAFFIC B RAL7043">GREY-TRAFFIC B RAL7043</option><option value="ORANGE-ARROW">ORANGE-ARROW</option><option value="VEIN-EXT MED SILVER">VEIN-EXT MED SILVER</option><option value="__custom">✏️ Custom color…</option></select><input id="color" type="text" placeholder="Type the custom color, e.g. RAL 6005 moss green" hidden style="margin-top:8px"></div>
+      <div id="primerWrap"><label class="chk"><input type="checkbox" id="primer"> Add prime coat</label>
+        <select id="primerType" hidden><option value="PRIMER-ZINC RICH">Zinc rich primer (PRIMER-ZINC RICH)</option><option value="LC ZINC PRIMER - AMER">LC zinc primer (LC ZINC PRIMER - AMER)</option></select></div>
       <div class="yn" id="maskYN"><span>Any special masking?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
       <textarea id="maskNotes" placeholder="What gets masked — threads, holes, faces…" hidden></textarea>
       <div class="yn" id="instYN"><span>Any special instructions?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
@@ -198,27 +202,28 @@ async function api(action,data,pin){
   if(!j.ok){const err=new Error(j.error||"failed");err.code=j.error;throw err}
   return j.data!==undefined?j.data:j;
 }
-const st={cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
+const st={primer:false,cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
 let customers=[],saving=false;
-const DK="ics-intake-draft-v2",FIELDS=["colorSel","cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
+const DK="ics-intake-draft-v2",FIELDS=["primerType","colorSel","cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
 
 function newJob(){const d=new Date(),p=n=>String(n).padStart(2,"0");st.job="D-"+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+Math.floor(10+Math.random()*90);$("tJob").textContent="Job "+st.job}
 
 /* ---------- draft: survives a reload ---------- */
 function saveDraft(){
   const f={};FIELDS.forEach(id=>f[id]=$(id).value);
-  const base={t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,f};
+  const base={primer:st.primer,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,f};
   try{localStorage.setItem(DK,JSON.stringify({...base,photos:st.photos}))}
   catch(e){try{localStorage.setItem(DK,JSON.stringify(base))}catch(x){}}
 }
 function setSeg(g,v){$(g).querySelectorAll("button[data-v]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v))}
 function applyToggles(){setSeg("finish",st.finish);setSeg("maskYN",st.mask);setSeg("instYN",st.inst);
-  $("colorWrap").hidden=st.finish==="Sandblast only";$("maskNotes").hidden=st.mask!=="yes";$("instNotes").hidden=st.inst!=="yes"}
+  $("colorWrap").hidden=st.finish==="Sandblast only";$("primerWrap").hidden=st.finish==="Sandblast only";$("primerType").hidden=!st.primer;$("maskNotes").hidden=st.mask!=="yes";$("instNotes").hidden=st.inst!=="yes"}
 function restoreDraft(){try{
   const d=JSON.parse(localStorage.getItem(DK)||"null");if(!d||Date.now()-d.t>12*3600e3)return false;
   const f=d.f||{};if(!(f.cust||f.desc||f.phone||f.color||(d.photos&&d.photos.length)))return false;
   FIELDS.forEach(id=>{if(f[id]!=null)$(id).value=f[id]});
   st.cust=d.cust||null;st.isNew=!!d.isNew;$("custNew").hidden=!st.isNew;
+  st.primer=!!d.primer;$("primer").checked=st.primer;
   st.finish=d.finish||"Powder coat";st.mask=d.mask||"no";st.inst=d.inst||"no";applyToggles();
   syncColor();
   st.photos=Array.isArray(d.photos)?d.photos:[];drawThumbs();
@@ -226,13 +231,17 @@ function restoreDraft(){try{
   setStatus("Picked up where you left off.");return true;
 }catch(e){return false}}
 
+function primerOn(){return st.primer&&st.finish!=="Sandblast only"}
+function finishText(){return st.finish+(primerOn()?" + PRIME COAT ("+$("primerType").value+")":"")}
+$("primer").addEventListener("change",()=>{st.primer=$("primer").checked;applyToggles();tag()});
+$("primerType").addEventListener("change",tag);
 /* ---------- live tag ---------- */
 function tag(){
   const name=$("cust").value.trim(),c=$("color").value.trim();
   $("tCust").textContent=name||"Customer";
   $("tParts").textContent=$("parts").value||"—";
   $("tDesc").textContent=$("desc").value.trim()||"—";
-  $("tFinish").textContent=st.finish+(st.finish!=="Sandblast only"&&c?" · "+c:"");
+  $("tFinish").textContent=finishText()+(st.finish!=="Sandblast only"&&c?" · "+c:"");
   $("tMask").textContent=st.mask==="yes"?($("maskNotes").value.trim()||"Yes — add details"):"None";
   $("tInst").textContent=st.inst==="yes"?($("instNotes").value.trim()||"Yes — add details"):"None";
   $("tPhone").textContent=$("phone").value.trim()||"—";
@@ -358,7 +367,7 @@ $("f").addEventListener("submit",async e=>{
   e.preventDefault();tag();if($("go").disabled)return;
   saving=true;tag();setStatus("Saving… (photos take a few seconds)");
   const d={job:st.job,customer:$("cust").value.trim(),qbId:st.cust?st.cust.id:"",phone:$("phone").value.trim(),email:$("email").value.trim(),dropper:$("dropper").value.trim(),
-    parts:$("parts").value,item:$("desc").value.trim(),finish:st.finish,color:st.finish==="Sandblast only"?"":$("color").value.trim(),
+    parts:$("parts").value,item:$("desc").value.trim(),finish:finishText(),primer:primerOn()?$("primerType").value:"",color:st.finish==="Sandblast only"?"":$("color").value.trim(),
     masking:st.mask==="yes",maskNotes:st.mask==="yes"?$("maskNotes").value.trim():"",special:st.inst==="yes",instructions:st.inst==="yes"?$("instNotes").value.trim():"",photos:st.photos};
   try{const r=await api("submit",d);setStatus("✓ Job "+r.job+" logged for "+d.customer+". It goes into QuickBooks and Tudo next.","ok");reset();loadRecent()}
   catch(err){if(err.code==="pin"){lock();setStatus("Enter the shop PIN, then tap Submit again.","bad")}else setStatus("Didn't save — check the Wi-Fi and tap Submit again. Nothing was lost.","bad")}
@@ -366,7 +375,7 @@ $("f").addEventListener("submit",async e=>{
 });
 function reset(){
   FIELDS.forEach(id=>$(id).value="");$("parts").value=1;$("color").hidden=true;
-  st.cust=null;st.isNew=false;st.photos=[];st.finish="Powder coat";st.mask="no";st.inst="no";
+  st.cust=null;st.isNew=false;st.photos=[];st.primer=false;$("primer").checked=false;$("primerType").value="PRIMER-ZINC RICH";st.finish="Powder coat";st.mask="no";st.inst="no";
   $("custNew").hidden=true;custNote("");note("");applyToggles();drawThumbs();newJob();
   try{localStorage.removeItem(DK)}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
