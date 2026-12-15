@@ -119,8 +119,8 @@ h2.sec{font-size:28px;margin:34px 0 12px}
       <label for="parts">Number of parts</label>
       <div class="stepper"><button type="button" data-d="-1" aria-label="One fewer">−</button><input id="parts" type="number" inputmode="numeric" min="1" value="1"><button type="button" data-d="1" aria-label="One more">+</button></div>
       <label for="desc">What is it?</label>
-      <div class="search"><input id="desc" type="text" placeholder="Start typing: bumper, rims, patio table…"><div id="sugg" class="results" hidden></div></div>
-      <p class="note">Pick from the list or type anything. Add another item after a comma.</p>
+      <div class="search"><input id="desc" type="text" placeholder="Tap to pick, or type: weldment, bracket, panel…"><div id="sugg" class="results" hidden></div></div>
+      <p class="note">Pick from the list, then add a short note if needed (e.g. "Weldment - sink"). Add another item after a comma.</p>
     </div></div>
 
     <div class="step"><div class="num">3</div><div>
@@ -280,20 +280,32 @@ function pick(c){
 }
 
 /* ---------- walk-in items ---------- */
-const CAT=[["Flatbed","flatbed truck bed"],["Trailer","trailer"],["Headache rack","headache rack truck"],["Bumper with full grille guard","bumper front grille guard"],["Bumper without grille guard","bumper front"],["Pre-runner bumper","bumper prerunner pre-runner"],["Rear bumper","bumper rear back"],["Rims 15–16 in","rims wheels 15 16"],["Rims 17 in","rims wheels 17"],["Rims 18–20 in","rims wheels 18 19 20"],["Rims 20–22 in","rims wheels 20 21 22"],["Rims 24 in+","rims wheels 24 26"],["Running boards","running boards steps nerf bars"],["Rock sliders","rock sliders"],["Roof rack","roof rack"],["Automotive brackets","brackets automotive bracket"],["Valve covers","valve covers engine"],["Motorcycle frame","motorcycle frame bike"],["Motorcycle parts","motorcycle parts bike"],["Patio table","patio table furniture"],["Patio chairs","patio chairs chair furniture"],["Patio bench","patio bench furniture"],["Bistro set","patio bistro furniture"],["Handrail","handrail railing rail"],["Stair stringers","stair stringers stairs"],["Chimney cap","chimney cap"],["Gate","gate"],["Fence panels","fence panels"],["Mailbox / post","mailbox post"],["Fire pit","fire pit"],["Grill / smoker","grill smoker bbq"],["Sign","sign signs"],["Light fixtures","light fixtures lamp"],["Structural steel","structural steel beams beam"],["Equipment parts","equipment parts frame"],["Tank","tank tanks"],["Miscellaneous","misc miscellaneous other"]];
+const CAT=[
+ ["Weldment","weldment misc weld fab"],["Panel","panel panels cover"],["Plate","plate plates"],
+ ["Bracket - small","bracket brackets small sm"],["Bracket - medium","bracket brackets medium md"],["Bracket - large","bracket brackets large lg"],
+ ["Handrail - guardrail under 3 ft","handrail guardrail rail railing"],["Handrail - double bar w/ legs","handrail double bar legs rail railing"],["Handrail - upright","handrail upright rail railing"],
+ ["Post / pole","post pole posts"],["Bumper - full size w/ grille guard","bumper front full grille guard truck"],["Bumper - raw truck bumper","bumper raw truck steel"],
+ ["Frame","frame frames"],["Angle","angle iron"],["Flatbed - alum / steel","flatbed truck bed aluminum steel"],["Wheels - car 15–19 in","wheels rims car 15 16 17 18 19"],
+ ["Hardware - box / bag","hardware bolts nuts bag box"],["Chimney cap","chimney cap"],["Square / rect tube","square rectangle rect tube tubing"],
+ ["Channel","channel chanel"],["Pipe","pipe conduit"],["Box / console / enclosure","box console enclosure cabinet"],["Gates - expanded metal","gate gates expanded metal"],["Misc","misc miscellaneous other"],
+ ["Rims 20 in+","rims wheels 20 21 22 24"],["Trailer","trailer"],["Headache rack","headache rack truck"],["Running boards","running boards steps nerf bars"],["Rock sliders","rock sliders"],["Roof rack","roof rack"],
+ ["Valve covers","valve covers engine"],["Motorcycle frame / parts","motorcycle frame bike parts"],["Patio furniture","patio table chairs bench bistro furniture"],
+ ["Fence panels","fence panels"],["Fire pit","fire pit"],["Grill / smoker","grill smoker bbq"],["Sign","sign signs"],["Light fixtures","light fixtures lamp"],["Tank","tank tanks"]
+];
 const sugg=$("sugg");
 function lastSeg(v){const i=v.lastIndexOf(",");return{head:i<0?"":v.slice(0,i+1)+" ",seg:(i<0?v:v.slice(i+1)).trim()}}
-$("desc").addEventListener("input",()=>{
+function showSugg(){
   const q=lastSeg($("desc").value).seg.toLowerCase().replace(/^\d+\s*/,"");
-  if(q.length<2){sugg.hidden=true;return}
-  const hits=CAT.filter(([n,k])=>n.toLowerCase().includes(q)||k.split(" ").some(w=>w.startsWith(q))).slice(0,8);
+  const hits=q?CAT.filter(([n,k])=>n.toLowerCase().includes(q)||k.split(" ").some(w=>w.startsWith(q))):CAT;
   sugg.textContent="";if(!hits.length){sugg.hidden=true;return}
   hits.forEach(([n])=>{const b=document.createElement("button");b.type="button";b.textContent=n;
     b.addEventListener("mousedown",e=>e.preventDefault());
     b.addEventListener("click",()=>{const {head,seg}=lastSeg($("desc").value);const qty=(seg.match(/^\d+\s*/)||[""])[0];$("desc").value=head+qty+n;sugg.hidden=true;tag();$("desc").focus()});
     sugg.appendChild(b)});
   sugg.hidden=false;
-});
+}
+$("desc").addEventListener("input",showSugg);
+$("desc").addEventListener("focus",showSugg);
 $("desc").addEventListener("blur",()=>setTimeout(()=>{sugg.hidden=true},200));
 
 /* ---------- photos ---------- */
