@@ -250,11 +250,14 @@ async function api(action,data,pin){
   if(!j.ok){const err=new Error(j.error||"failed");err.code=j.error;throw err}
   return j.data!==undefined?j.data:j;
 }
-const PRIMERS=[["PRIMER-ZINC RICH","Zinc rich"],["LC ZINC PRIMER - AMER","LC zinc"]];
-const CLEARS=[["CLEAR-VISION NIC","Clear Vision (gloss)"],["CLEAR-SATIN","Clear Satin"]];
-const NEEDS_CLEAR=/ILLUSION|VEIN|ARTERY|PRISM/i;
-function newLine(from){const l={q:1,d:"",c:"",cc:"",p:false,pt:PRIMERS[0][0],k:false,kt:CLEARS[0][0],ka:false};
-  if(from){l.c=from.c;l.cc=from.cc;l.p=from.p;l.pt=from.pt;l.k=from.k;l.kt=from.kt;l.ka=from.ka}return l}
+const PRIMER="LC ZINC PRIMER - AMER";
+const CLEARS=[["CLEAR-VISION NIC","Gloss"],["CLEAR-SATIN","Satin"],["CLEAR-MATTE","Matte"],["CLEAR-CASPER","Casper"]];
+// Colors that REQUIRE a clear (manufacturer data): clear turns on by itself
+const NEEDS_CLEAR=/ILLUSION|ARTERY|CHROME|CANDY|TRANSLUCENT|DORMANT|REQ CLEAR/i;
+// Metallics where a clear is recommended but optional: just a reminder, no auto-on
+const SUGGEST_CLEAR=["BRONZE-OIL RUB PRISM","BRONZE-HIGHLAND","GREY-FORD CARBONOIZED NIC","SILVER-QUICKSILVER II"];
+function newLine(from){const l={q:1,d:"",c:"",cc:"",p:false,k:false,kt:CLEARS[0][0],ka:false};
+  if(from){l.c=from.c;l.cc=from.cc;l.p=from.p;l.k=from.k;l.kt=from.kt;l.ka=from.ka}return l}
 const st={rush:false,rushDate:"",loc:"",cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:"",lines:[newLine()]};
 let customers=[],saving=false;
 const DK="ics-intake-draft-v2",FIELDS=["cust","phone","email","dropper","maskNotes","instNotes"];
@@ -376,8 +379,8 @@ const COLORS=["BLACK-SUPER GLOSS AMER", "WHITE-CRYSTAL RAL 9003 APC", "BLACK-SUP
 function coating(){return st.finish!=="Sandblast only"}
 function lineColor(l){return l.c==="__custom"?l.cc.trim():l.c}
 function goodLines(){const co=coating();return st.lines.filter(l=>l.d.trim()).map(l=>({q:Math.max(1,parseInt(l.q)||1),d:l.d.trim(),
-  color:co?lineColor(l):"",prime:co&&l.p?l.pt:"",clear:co&&l.k?l.kt:""}))}
-function lineText(l,x){return l.q+x+l.d+(l.color?" – "+l.color:"")+(l.prime?" + PRIME ("+l.prime+")":"")+(l.clear?" + CLEAR ("+l.clear+")":"")}
+  color:co?lineColor(l):"",prime:co&&l.p?PRIMER:"",clear:co&&l.k?l.kt:""}))}
+function lineText(l,x){return l.q+x+l.d+(l.color?" – "+l.color:"")+(l.prime?" + PRIME (LC ZINC)":"")+(l.clear?" + CLEAR ("+l.clear+")":"")}
 const QOPTS=[];for(let i=1;i<=100;i++)QOPTS.push(i);
 function drawLines(focusIdx){
   const box=$("lines");box.textContent="";
@@ -422,22 +425,22 @@ function drawLines(focusIdx){
       cs.value=l.c;
       const ci=document.createElement("input");ci.type="text";ci.placeholder="Type the custom color, e.g. Viper red";ci.value=l.cc;ci.hidden=l.c!=="__custom";
       const r2=document.createElement("div");r2.className="orow";
-      const pl=document.createElement("label");pl.className="chk";const pc=document.createElement("input");pc.type="checkbox";pc.checked=l.p;pl.append(pc," Prime");
-      const ps=document.createElement("select");ps.setAttribute("aria-label","Primer, line "+(i+1));PRIMERS.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;ps.appendChild(o)});ps.value=l.pt;ps.hidden=!l.p;
+      const pl=document.createElement("label");pl.className="chk";const pc=document.createElement("input");pc.type="checkbox";pc.checked=l.p;pl.append(pc," Prime (LC zinc)");
       const yn=document.createElement("div");yn.className="yn";const ys=document.createElement("span");ys.textContent="Clear coat";
       const bN=document.createElement("button"),bY=document.createElement("button");bN.type=bY.type="button";bN.textContent="No";bY.textContent="Yes";
       bN.setAttribute("aria-pressed",!l.k);bY.setAttribute("aria-pressed",l.k);yn.append(ys,bN,bY);
       const ks=document.createElement("select");ks.setAttribute("aria-label","Clear coat, line "+(i+1));CLEARS.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;ks.appendChild(o)});ks.value=l.kt;ks.hidden=!l.k;
-      const cn=document.createElement("div");cn.className="cnote";cn.textContent="This color needs a clear coat, so Clear coat is on.";cn.hidden=!(l.k&&l.ka);
-      const setK=(on,auto)=>{l.k=on;l.ka=!!auto&&on;bN.setAttribute("aria-pressed",!on);bY.setAttribute("aria-pressed",on);ks.hidden=!on;cn.hidden=!l.ka;tag()};
+      const cn=document.createElement("div");cn.className="cnote";cn.textContent="This color needs a clear coat, so Clear coat is on.";const sn=document.createElement("div");sn.className="cnote";sn.style.color="var(--mute)";sn.textContent="Metallic: a clear coat is recommended. Ask the customer.";
+      const showSug=()=>{sn.hidden=l.k||!SUGGEST_CLEAR.includes(lineColor(l))};showSug();
+      cn.hidden=!(l.k&&l.ka);
+      const setK=(on,auto)=>{l.k=on;l.ka=!!auto&&on;bN.setAttribute("aria-pressed",!on);bY.setAttribute("aria-pressed",on);ks.hidden=!on;cn.hidden=!l.ka;showSug();tag()};
       bN.addEventListener("click",()=>setK(false));bY.addEventListener("click",()=>setK(true));
-      const chkNeed=()=>{const col=lineColor(l);if(NEEDS_CLEAR.test(col)){if(!l.k)setK(true,true)}else if(l.ka)setK(false)};
+      const chkNeed=()=>{const col=lineColor(l);if(NEEDS_CLEAR.test(col)){if(!l.k)setK(true,true)}else if(l.ka)setK(false);showSug()};
       cs.addEventListener("change",()=>{l.c=cs.value;ci.hidden=l.c!=="__custom";if(l.c==="__custom"){ci.focus()}chkNeed();tag()});
       ci.addEventListener("input",()=>{l.cc=ci.value;chkNeed();tag()});
-      pc.addEventListener("change",()=>{l.p=pc.checked;ps.hidden=!l.p;tag()});
-      ps.addEventListener("change",()=>{l.pt=ps.value;tag()});
+      pc.addEventListener("change",()=>{l.p=pc.checked;tag()});
       ks.addEventListener("change",()=>{l.kt=ks.value;tag()});
-      r2.append(pl,ps,yn,ks);op.append(cs,ci,r2,cn);row.appendChild(op);
+      r2.append(pl,yn,ks);op.append(cs,ci,r2,cn,sn);row.appendChild(op);
     }
     box.appendChild(row);
     if(focusIdx===i)setTimeout(()=>di.focus(),0);
