@@ -110,7 +110,17 @@ h2.sec{font-size:28px;margin:34px 0 12px}
 .addline{margin-top:12px;width:100%;min-height:50px;border:2px dashed var(--blue);border-radius:10px;background:var(--tag);color:var(--blue-ink);font:700 18px Barlow,sans-serif}
 .ptotal{margin-top:8px;font-weight:600}
 #tDesc div{line-height:1.35}
-@media(max-width:520px){.lhead,.line{grid-template-columns:70px minmax(0,1fr) 40px;gap:6px}.line .del{width:40px}.line select{padding:11px 6px}.line input[type=text]{padding:11px 8px;font-size:15px}}
+.line .opts{grid-column:2/4;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-top:-2px}
+.line .opts select,.line .opts input{background:#fff}
+.line .orow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.line .orow .chk{margin:0;font-size:16px;font-weight:600}
+.line .orow .yn{margin:0}
+.line .orow .yn span{flex:none;font-size:16px}
+.line .orow .yn button{min-height:40px;padding:6px 14px}
+.line .orow select{width:auto;flex:1 1 180px;min-height:40px;padding:6px 10px;font-size:15px}
+.line .cnote{font-size:13px;color:var(--blue-ink);font-weight:600}
+.line+.line{border-top:1px dashed var(--line);padding-top:10px}
+@media(max-width:520px){.line .opts{grid-column:1/4}.lhead,.line{grid-template-columns:70px minmax(0,1fr) 40px;gap:6px}.line .del{width:40px}.line select{padding:11px 6px}.line input[type=text]{padding:11px 8px;font-size:15px}}
 .empty{color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:18px}
 </style>
 </head>
@@ -157,10 +167,7 @@ h2.sec{font-size:28px;margin:34px 0 12px}
         <button type="button" data-v="Sandblast + powder coat" aria-pressed="false">Sandblast + coat</button>
         <button type="button" data-v="Sandblast only" aria-pressed="false">Sandblast only</button>
       </div>
-      <div id="colorWrap"><label for="colorSel">Color</label><select id="colorSel"><option value="">Pick a color…</option><option value="BLACK-SUPER GLOSS AMER">BLACK-SUPER GLOSS AMER</option><option value="WHITE-CRYSTAL RAL 9003 APC">WHITE-CRYSTAL RAL 9003 APC</option><option value="BLACK-SUPER SATIN AMER">BLACK-SUPER SATIN AMER</option><option value="BLACK-SUPER MATTE AMER">BLACK-SUPER MATTE AMER</option><option value="BLACK-TEXTURE AMER">BLACK-TEXTURE AMER</option><option value="BLACK-RIVER APC">BLACK-RIVER APC</option><option value="ORANGE-SOUTHWEST">ORANGE-SOUTHWEST</option><option value="SILVER-1000 TCI (Silver Hi-Temp)">SILVER-1000 TCI (Silver Hi-Temp)</option><option value="WHITE-OYSTER RAL 1013">WHITE-OYSTER RAL 1013</option><option value="CLEAR-VISION NIC">CLEAR-VISION NIC</option><option value="WHITE-WET">WHITE-WET</option><option value="BLACK-SEMI GLOSS IFS">BLACK-SEMI GLOSS IFS</option><option value="YELLOW-SAFETY">YELLOW-SAFETY</option><option value="BLACK-SUPER JET RAL 9005">BLACK-SUPER JET RAL 9005</option><option value="BLACK-ULTRA MATTE II">BLACK-ULTRA MATTE II</option><option value="BLACK-EXTREME HI TEMP">BLACK-EXTREME HI TEMP</option><option value="GREY-LIGHT RAL 7035">GREY-LIGHT RAL 7035</option><option value="BLACK-DIAMOND TEXT NIC">BLACK-DIAMOND TEXT NIC</option><option value="BRONZE-BILLINGS TEXTURE">BRONZE-BILLINGS TEXTURE</option><option value="GREY-ANSI 49">GREY-ANSI 49</option><option value="SILVER-BENGAL TIG">SILVER-BENGAL TIG</option><option value="GREEN-SCOTCHKOTE 134">GREEN-SCOTCHKOTE 134</option><option value="VEIN-SILVER ARTERY PRISM">VEIN-SILVER ARTERY PRISM</option><option value="YELLOW-DAFFODIL RAL 1007">YELLOW-DAFFODIL RAL 1007</option><option value="RED-WHEEL NIC">RED-WHEEL NIC</option><option value="GREY-ANSI 70">GREY-ANSI 70</option><option value="BRONZE-OIL RUB PRISM">BRONZE-OIL RUB PRISM</option><option value="BROWN-WALNUT TEXT">BROWN-WALNUT TEXT</option><option value="WHITE-TEXTURE">WHITE-TEXTURE</option><option value="CHROME-SUPER PLUS">CHROME-SUPER PLUS</option><option value="CLEAR-SATIN">CLEAR-SATIN</option><option value="WHITE-007">WHITE-007</option><option value="GREY-FORD CARBONOIZED NIC">GREY-FORD CARBONOIZED NIC</option><option value="YELLOW-GOLDEN RAL 1004">YELLOW-GOLDEN RAL 1004</option><option value="BRONZE-STATUARY TIG">BRONZE-STATUARY TIG</option><option value="BROWN-TERRA RAL 8028">BROWN-TERRA RAL 8028</option><option value="TAN-FED STD 20475">TAN-FED STD 20475</option><option value="TAN-LIGHT IVORY RAL 1015">TAN-LIGHT IVORY RAL 1015</option><option value="WHITE-TRUCK (AUTOCAR)">WHITE-TRUCK (AUTOCAR)</option><option value="BLACK-SPLATTER (WRINKLE)">BLACK-SPLATTER (WRINKLE)</option><option value="GREEN-EVERGREEN">GREEN-EVERGREEN</option><option value="GREY-TELEGREY 4 RAL 7047">GREY-TELEGREY 4 RAL 7047</option><option value="SILVER-QUICKSILVER II">SILVER-QUICKSILVER II</option><option value="BLACK-SUPER GRIP NIC">BLACK-SUPER GRIP NIC</option><option value="BLUE-ILLUSION BERG NIC">BLUE-ILLUSION BERG NIC</option><option value="BRONZE-ELITE">BRONZE-ELITE</option><option value="BRONZE-HIGHLAND">BRONZE-HIGHLAND</option><option value="GREY-TRAFFIC B RAL7043">GREY-TRAFFIC B RAL7043</option><option value="ORANGE-ARROW">ORANGE-ARROW</option><option value="VEIN-EXT MED SILVER">VEIN-EXT MED SILVER</option><option value="__custom">✏️ Custom color…</option></select><input id="color" type="text" placeholder="Type the custom color, e.g. RAL 6005 moss green" hidden style="margin-top:8px"></div>
-      <div id="primerWrap"><label class="chk"><input type="checkbox" id="primer"> Add prime coat</label>
-        <select id="primerType" hidden><option value="PRIMER-ZINC RICH">Zinc rich primer (PRIMER-ZINC RICH)</option><option value="LC ZINC PRIMER - AMER">LC zinc primer (LC ZINC PRIMER - AMER)</option></select></div>
-      <div class="yn" id="maskYN"><span>Any special masking?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
+            <div class="yn" id="maskYN"><span>Any special masking?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
       <textarea id="maskNotes" placeholder="What gets masked — threads, holes, faces…" hidden></textarea>
       <div class="yn" id="instYN"><span>Any special instructions?</span><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
       <textarea id="instNotes" placeholder="Rush, hang points, call before blasting…" hidden></textarea>
@@ -243,44 +250,44 @@ async function api(action,data,pin){
   if(!j.ok){const err=new Error(j.error||"failed");err.code=j.error;throw err}
   return j.data!==undefined?j.data:j;
 }
-const st={rush:false,rushDate:"",loc:"",primer:false,cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:"",lines:[{q:1,d:""}]};
+const PRIMERS=[["PRIMER-ZINC RICH","Zinc rich"],["LC ZINC PRIMER - AMER","LC zinc"]];
+const CLEARS=[["CLEAR-VISION NIC","Clear Vision (gloss)"],["CLEAR-SATIN","Clear Satin"]];
+const NEEDS_CLEAR=/ILLUSION|VEIN|ARTERY|PRISM/i;
+function newLine(from){const l={q:1,d:"",c:"",cc:"",p:false,pt:PRIMERS[0][0],k:false,kt:CLEARS[0][0],ka:false};
+  if(from){l.c=from.c;l.cc=from.cc;l.p=from.p;l.pt=from.pt;l.k=from.k;l.kt=from.kt;l.ka=from.ka}return l}
+const st={rush:false,rushDate:"",loc:"",cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:"",lines:[newLine()]};
 let customers=[],saving=false;
-const DK="ics-intake-draft-v2",FIELDS=["primerType","colorSel","cust","phone","email","dropper","color","maskNotes","instNotes"];
+const DK="ics-intake-draft-v2",FIELDS=["cust","phone","email","dropper","maskNotes","instNotes"];
 
 function newJob(){const d=new Date(),p=n=>String(n).padStart(2,"0");st.job=(st.loc==="Belgrade"?"BEL-":st.loc==="Billings"?"BIL-":"D-")+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+Math.floor(10+Math.random()*90);$("tJob").textContent="Job "+st.job+(st.loc?" · "+st.loc:"")}
 
 /* ---------- draft: survives a reload ---------- */
 function saveDraft(){
   const f={};FIELDS.forEach(id=>f[id]=$(id).value);
-  const base={rush:st.rush,rushDate:st.rushDate,loc:st.loc,primer:st.primer,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,lines:st.lines,f};
+  const base={rush:st.rush,rushDate:st.rushDate,loc:st.loc,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,lines:st.lines,f};
   try{localStorage.setItem(DK,JSON.stringify({...base,photos:st.photos}))}
   catch(e){try{localStorage.setItem(DK,JSON.stringify(base))}catch(x){}}
 }
 const LK="ics-intake-loc";
 function setSeg(g,v){$(g).querySelectorAll("button[data-v]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v))}
 function applyToggles(){setSeg("locSeg",st.loc);setSeg("finish",st.finish);setSeg("maskYN",st.mask);setSeg("instYN",st.inst);
-  $("colorWrap").hidden=st.finish==="Sandblast only";$("primerWrap").hidden=st.finish==="Sandblast only";$("primerType").hidden=!st.primer;$("maskNotes").hidden=st.mask!=="yes";$("instNotes").hidden=st.inst!=="yes"}
+  drawLines();$("maskNotes").hidden=st.mask!=="yes";$("instNotes").hidden=st.inst!=="yes"}
 function restoreDraft(){try{
   const d=JSON.parse(localStorage.getItem(DK)||"null");if(!d||Date.now()-d.t>12*3600e3)return false;
   const f=d.f||{};const hasLines=Array.isArray(d.lines)&&d.lines.some(l=>l&&l.d);
   if(!(f.cust||hasLines||f.phone||f.color||(d.photos&&d.photos.length)))return false;
-  if(Array.isArray(d.lines)&&d.lines.length)st.lines=d.lines.map(l=>({q:Math.max(1,parseInt(l.q)||1),d:String(l.d||"")}));drawLines();
+  if(Array.isArray(d.lines)&&d.lines.length)st.lines=d.lines.map(l=>Object.assign(newLine(),l));
   FIELDS.forEach(id=>{if(f[id]!=null)$(id).value=f[id]});
   st.cust=d.cust||null;st.isNew=!!d.isNew;$("custNew").hidden=!st.isNew;
   st.rush=!!d.rush;st.rushDate=d.rushDate||"";
   if(d.loc)st.loc=d.loc;
-  st.primer=!!d.primer;$("primer").checked=st.primer;
   st.finish=d.finish||"Powder coat";st.mask=d.mask||"no";st.inst=d.inst||"no";applyToggles();
-  syncColor();
   st.photos=Array.isArray(d.photos)?d.photos:[];drawThumbs();
   if(d.job){st.job=d.job;$("tJob").textContent="Job "+st.job}
   setStatus("Picked up where you left off.");return true;
 }catch(e){return false}}
 
-function primerOn(){return st.primer&&st.finish!=="Sandblast only"}
-function finishText(){return st.finish+(primerOn()?" + PRIME COAT ("+$("primerType").value+")":"")}
-$("primer").addEventListener("change",()=>{st.primer=$("primer").checked;applyToggles();tag()});
-$("primerType").addEventListener("change",tag);
+function finishText(){return st.finish}
 function drawRush(){$("rushBtn").classList.toggle("on",st.rush);$("rushBtn").textContent=st.rush?"🚨 RUSH – needed by "+fmtDate(st.rushDate)+" (tap to remove)":"🚨 RUSH THIS JOB";$("tRush").classList.toggle("on",st.rush);$("tRush").textContent="🚨 RUSH – needed by "+fmtDate(st.rushDate)}
 function fmtDate(v){if(!v)return"";const [y,m,d]=v.split("-");return (+m)+"/"+(+d)+"/"+y.slice(2)}
 $("rushBtn").addEventListener("click",()=>{
@@ -293,15 +300,15 @@ $("rushCancel2").addEventListener("click",()=>{$("rushM2").hidden=true});
 $("rushYes").addEventListener("click",()=>{st.rush=true;st.rushDate=$("rushDate").value;$("rushM2").hidden=true;drawRush();tag()});
 /* ---------- live tag ---------- */
 function tag(){
-  const name=$("cust").value.trim(),c=$("color").value.trim();
+  const name=$("cust").value.trim();
   $("tCust").textContent=name||"Customer";
   $("tLoc").textContent=st.loc||"—";$("tJob").textContent="Job "+st.job+(st.loc?" · "+st.loc:"");
   const L=goodLines(),tot=L.reduce((a,l)=>a+l.q,0);
   $("tParts").textContent=tot?tot+" pcs"+(L.length>1?" · "+L.length+" kinds":""):"—";
   const td=$("tDesc");td.textContent="";
-  if(L.length)L.forEach(l=>{const x=document.createElement("div");x.textContent=l.q+" × "+l.d;td.appendChild(x)});else td.textContent="—";
+  if(L.length)L.forEach(l=>{const x=document.createElement("div");x.textContent=lineText(l," × ");td.appendChild(x)});else td.textContent="—";
   $("pTotal").textContent=tot?"Total: "+tot+" part"+(tot>1?"s":""):"";
-  $("tFinish").textContent=finishText()+(st.finish!=="Sandblast only"&&c?" · "+c:"");
+  $("tFinish").textContent=finishText();
   $("tMask").textContent=st.mask==="yes"?($("maskNotes").value.trim()||"Yes — add details"):"None";
   $("tInst").textContent=st.inst==="yes"?($("instNotes").value.trim()||"Yes — add details"):"None";
   $("tPhone").textContent=$("phone").value.trim()||"—";
@@ -312,15 +319,14 @@ function tag(){
   if(!name)miss.push("customer");
   if(!L.length)miss.push("what's coming in");
   if(st.lines.some(l=>!l.d.trim())&&st.lines.length>1)miss.push("a part description (or remove the empty line)");
-  if(st.finish!=="Sandblast only"&&!c)miss.push("color");
+  if(coating()&&L.some(l=>!l.color))miss.push("a color on every line");
   if(!st.photos.length)miss.push("photo");
   $("missing").textContent=miss.length?"Still needed: "+miss.join(", "):"";
   $("go").disabled=!!miss.length||saving;
   saveDraft();
 }
 FIELDS.forEach(id=>$(id).addEventListener("input",tag));
-function syncColor(){const v=$("colorSel").value,c=v==="__custom";$("color").hidden=!c;if(!c)$("color").value=v;}
-$("colorSel").addEventListener("change",()=>{syncColor();if($("colorSel").value==="__custom"){$("color").value="";$("color").focus()}tag()});
+
 
 /* ---------- toggles ---------- */
 function seg(g,key){$(g).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st[key]=b.dataset.v;applyToggles();tag()})}
@@ -366,7 +372,12 @@ const CAT=[
  ["Valve covers","valve covers engine"],["Motorcycle frame / parts","motorcycle frame bike parts"],["Patio furniture","patio table chairs bench bistro furniture"],
  ["Fence panels","fence panels"],["Fire pit","fire pit"],["Grill / smoker","grill smoker bbq"],["Sign","sign signs"],["Light fixtures","light fixtures lamp"],["Tank","tank tanks"]
 ];
-function goodLines(){return st.lines.filter(l=>l.d.trim()).map(l=>({q:Math.max(1,parseInt(l.q)||1),d:l.d.trim()}))}
+const COLORS=["BLACK-SUPER GLOSS AMER", "WHITE-CRYSTAL RAL 9003 APC", "BLACK-SUPER SATIN AMER", "BLACK-SUPER MATTE AMER", "BLACK-TEXTURE AMER", "BLACK-RIVER APC", "ORANGE-SOUTHWEST", "SILVER-1000 TCI (Silver Hi-Temp)", "WHITE-OYSTER RAL 1013", "CLEAR-VISION NIC", "WHITE-WET", "BLACK-SEMI GLOSS IFS", "YELLOW-SAFETY", "BLACK-SUPER JET RAL 9005", "BLACK-ULTRA MATTE II", "BLACK-EXTREME HI TEMP", "GREY-LIGHT RAL 7035", "BLACK-DIAMOND TEXT NIC", "BRONZE-BILLINGS TEXTURE", "GREY-ANSI 49", "SILVER-BENGAL TIG", "GREEN-SCOTCHKOTE 134", "VEIN-SILVER ARTERY PRISM", "YELLOW-DAFFODIL RAL 1007", "RED-WHEEL NIC", "GREY-ANSI 70", "BRONZE-OIL RUB PRISM", "BROWN-WALNUT TEXT", "WHITE-TEXTURE", "CHROME-SUPER PLUS", "CLEAR-SATIN", "WHITE-007", "GREY-FORD CARBONOIZED NIC", "YELLOW-GOLDEN RAL 1004", "BRONZE-STATUARY TIG", "BROWN-TERRA RAL 8028", "TAN-FED STD 20475", "TAN-LIGHT IVORY RAL 1015", "WHITE-TRUCK (AUTOCAR)", "BLACK-SPLATTER (WRINKLE)", "GREEN-EVERGREEN", "GREY-TELEGREY 4 RAL 7047", "SILVER-QUICKSILVER II", "BLACK-SUPER GRIP NIC", "BLUE-ILLUSION BERG NIC", "BRONZE-ELITE", "BRONZE-HIGHLAND", "GREY-TRAFFIC B RAL7043", "ORANGE-ARROW", "VEIN-EXT MED SILVER"];
+function coating(){return st.finish!=="Sandblast only"}
+function lineColor(l){return l.c==="__custom"?l.cc.trim():l.c}
+function goodLines(){const co=coating();return st.lines.filter(l=>l.d.trim()).map(l=>({q:Math.max(1,parseInt(l.q)||1),d:l.d.trim(),
+  color:co?lineColor(l):"",prime:co&&l.p?l.pt:"",clear:co&&l.k?l.kt:""}))}
+function lineText(l,x){return l.q+x+l.d+(l.color?" – "+l.color:"")+(l.prime?" + PRIME ("+l.prime+")":"")+(l.clear?" + CLEAR ("+l.clear+")":"")}
 const QOPTS=[];for(let i=1;i<=100;i++)QOPTS.push(i);
 function drawLines(focusIdx){
   const box=$("lines");box.textContent="";
@@ -402,12 +413,37 @@ function drawLines(focusIdx){
     sw.append(di,sg);
     // remove
     const del=document.createElement("button");del.type="button";del.className="del";del.textContent="✕";del.setAttribute("aria-label","Remove line "+(i+1));
-    del.addEventListener("click",()=>{if(st.lines.length===1){st.lines=[{q:1,d:""}]}else st.lines.splice(i,1);drawLines();tag()});
-    row.append(qw,sw,del);box.appendChild(row);
+    del.addEventListener("click",()=>{if(st.lines.length===1){st.lines=[newLine()]}else st.lines.splice(i,1);drawLines();tag()});
+    row.append(qw,sw,del);
+    if(coating()){
+      const op=document.createElement("div");op.className="opts";
+      const cs=document.createElement("select");cs.setAttribute("aria-label","Color, line "+(i+1));
+      [["","Pick a color…"]].concat(COLORS.map(c=>[c,c]),[["__custom","✏️ Custom color…"]]).forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;cs.appendChild(o)});
+      cs.value=l.c;
+      const ci=document.createElement("input");ci.type="text";ci.placeholder="Type the custom color, e.g. Viper red";ci.value=l.cc;ci.hidden=l.c!=="__custom";
+      const r2=document.createElement("div");r2.className="orow";
+      const pl=document.createElement("label");pl.className="chk";const pc=document.createElement("input");pc.type="checkbox";pc.checked=l.p;pl.append(pc," Prime");
+      const ps=document.createElement("select");ps.setAttribute("aria-label","Primer, line "+(i+1));PRIMERS.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;ps.appendChild(o)});ps.value=l.pt;ps.hidden=!l.p;
+      const yn=document.createElement("div");yn.className="yn";const ys=document.createElement("span");ys.textContent="Clear coat";
+      const bN=document.createElement("button"),bY=document.createElement("button");bN.type=bY.type="button";bN.textContent="No";bY.textContent="Yes";
+      bN.setAttribute("aria-pressed",!l.k);bY.setAttribute("aria-pressed",l.k);yn.append(ys,bN,bY);
+      const ks=document.createElement("select");ks.setAttribute("aria-label","Clear coat, line "+(i+1));CLEARS.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;ks.appendChild(o)});ks.value=l.kt;ks.hidden=!l.k;
+      const cn=document.createElement("div");cn.className="cnote";cn.textContent="This color needs a clear coat, so Clear coat is on.";cn.hidden=!(l.k&&l.ka);
+      const setK=(on,auto)=>{l.k=on;l.ka=!!auto&&on;bN.setAttribute("aria-pressed",!on);bY.setAttribute("aria-pressed",on);ks.hidden=!on;cn.hidden=!l.ka;tag()};
+      bN.addEventListener("click",()=>setK(false));bY.addEventListener("click",()=>setK(true));
+      const chkNeed=()=>{const col=lineColor(l);if(NEEDS_CLEAR.test(col)){if(!l.k)setK(true,true)}else if(l.ka)setK(false)};
+      cs.addEventListener("change",()=>{l.c=cs.value;ci.hidden=l.c!=="__custom";if(l.c==="__custom"){ci.focus()}chkNeed();tag()});
+      ci.addEventListener("input",()=>{l.cc=ci.value;chkNeed();tag()});
+      pc.addEventListener("change",()=>{l.p=pc.checked;ps.hidden=!l.p;tag()});
+      ps.addEventListener("change",()=>{l.pt=ps.value;tag()});
+      ks.addEventListener("change",()=>{l.kt=ks.value;tag()});
+      r2.append(pl,ps,yn,ks);op.append(cs,ci,r2,cn);row.appendChild(op);
+    }
+    box.appendChild(row);
     if(focusIdx===i)setTimeout(()=>di.focus(),0);
   });
 }
-$("addLine").addEventListener("click",()=>{st.lines.push({q:1,d:""});drawLines(st.lines.length-1);tag()});
+$("addLine").addEventListener("click",()=>{st.lines.push(newLine(st.lines[st.lines.length-1]));drawLines(st.lines.length-1);tag()});
 
 /* ---------- photos ---------- */
 const MAXW=1600;
@@ -456,15 +492,15 @@ $("f").addEventListener("submit",async e=>{
   e.preventDefault();tag();if($("go").disabled)return;
   saving=true;tag();setStatus("Saving… (photos take a few seconds)");
   const d={rush:st.rush,rushDate:st.rushDate,location:st.loc,job:st.job,customer:$("cust").value.trim(),qbId:st.cust?st.cust.id:"",phone:$("phone").value.trim(),email:$("email").value.trim(),dropper:$("dropper").value.trim(),
-    parts:goodLines().reduce((a,l)=>a+l.q,0),item:goodLines().map(l=>l.q+" x "+l.d).join(", "),lines:goodLines(),finish:finishText(),primer:primerOn()?$("primerType").value:"",color:st.finish==="Sandblast only"?"":$("color").value.trim(),
+    parts:goodLines().reduce((a,l)=>a+l.q,0),item:goodLines().map(l=>lineText(l," x ")).join(", "),lines:goodLines(),finish:finishText(),primer:[...new Set(goodLines().map(l=>l.prime).filter(Boolean))].join(", "),color:[...new Set(goodLines().map(l=>l.color).filter(Boolean))].join(", "),clear:[...new Set(goodLines().map(l=>l.clear).filter(Boolean))].join(", "),
     masking:st.mask==="yes",maskNotes:st.mask==="yes"?$("maskNotes").value.trim():"",special:st.inst==="yes",instructions:st.inst==="yes"?$("instNotes").value.trim():"",photos:st.photos};
   try{const r=await api("submit",d);setStatus("✓ Job "+r.job+" logged for "+d.customer+". It goes into QuickBooks and Tudo next.","ok");reset();loadRecent()}
   catch(err){if(err.code==="pin"){lock();setStatus("Enter the shop PIN, then tap Submit again.","bad")}else setStatus("Didn't save — check the Wi-Fi and tap Submit again. Nothing was lost.","bad")}
   saving=false;tag();
 });
 function reset(){
-  FIELDS.forEach(id=>$(id).value="");st.lines=[{q:1,d:""}];drawLines();$("color").hidden=true;
-  st.cust=null;st.isNew=false;st.photos=[];st.primer=false;st.rush=false;st.rushDate="";drawRush();try{st.loc=localStorage.getItem(LK)||""}catch(x){}$("primer").checked=false;$("primerType").value="PRIMER-ZINC RICH";st.finish="Powder coat";st.mask="no";st.inst="no";
+  FIELDS.forEach(id=>$(id).value="");st.lines=[newLine()];
+  st.cust=null;st.isNew=false;st.photos=[];st.rush=false;st.rushDate="";drawRush();try{st.loc=localStorage.getItem(LK)||""}catch(x){}st.finish="Powder coat";st.mask="no";st.inst="no";
   $("custNew").hidden=true;custNote("");note("");applyToggles();drawThumbs();newJob();
   try{localStorage.removeItem(DK)}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
