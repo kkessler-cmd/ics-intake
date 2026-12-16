@@ -101,6 +101,16 @@ h2.sec{font-size:28px;margin:34px 0 12px}
 .row b{display:block}.row small{color:var(--mute);font-size:14px}
 .st{font-weight:600;font-size:14px;border-radius:99px;padding:3px 10px;background:var(--tag);color:var(--blue-ink);white-space:nowrap}
 .st.done{background:#e1f2e6;color:var(--ok)}
+.lines{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.lhead{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:8px;font-weight:600;font-size:14px;color:var(--mute)}
+.line{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:8px;align-items:start}
+.line select,.line input{font-weight:600}
+.line .qtyo{margin-top:6px;text-align:center}
+.line .del{width:46px;height:46px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font:700 20px Barlow,sans-serif;color:var(--mute)}
+.addline{margin-top:12px;width:100%;min-height:50px;border:2px dashed var(--blue);border-radius:10px;background:var(--tag);color:var(--blue-ink);font:700 18px Barlow,sans-serif}
+.ptotal{margin-top:8px;font-weight:600}
+#tDesc div{line-height:1.35}
+@media(max-width:520px){.lhead,.line{grid-template-columns:70px minmax(0,1fr) 40px;gap:6px}.line .del{width:40px}.line select{padding:11px 6px}.line input[type=text]{padding:11px 8px;font-size:15px}}
 .empty{color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:18px}
 </style>
 </head>
@@ -132,11 +142,12 @@ h2.sec{font-size:28px;margin:34px 0 12px}
 
     <div class="step"><div class="num">2</div><div>
       <h2>What's coming in</h2>
-      <label for="parts">Number of parts</label>
-      <div class="stepper"><button type="button" data-d="-1" aria-label="One fewer">−</button><input id="parts" type="number" inputmode="numeric" min="1" value="1"><button type="button" data-d="1" aria-label="One more">+</button></div>
-      <label for="desc">What is it?</label>
-      <div class="search"><input id="desc" type="text" placeholder="Tap to pick, or type: weldment, bracket, panel…"><div id="sugg" class="results" hidden></div></div>
-      <p class="note">Pick from the list, then add a short note if needed (e.g. "Weldment - sink"). Add another item after a comma.</p>
+      <p class="note" style="margin-top:0">One line per kind of part. Pick how many, then what it is.</p>
+      <div class="lhead"><span>Qty</span><span>Part</span><span></span></div>
+      <div class="lines" id="lines"></div>
+      <button type="button" class="addline" id="addLine">+ Add another part</button>
+      <p class="ptotal" id="pTotal"></p>
+      <p class="note">Pick from the list, then add a short note if needed (e.g. "Weldment - large sq tube").</p>
     </div></div>
 
     <div class="step"><div class="num">3</div><div>
@@ -232,16 +243,16 @@ async function api(action,data,pin){
   if(!j.ok){const err=new Error(j.error||"failed");err.code=j.error;throw err}
   return j.data!==undefined?j.data:j;
 }
-const st={rush:false,rushDate:"",loc:"",primer:false,cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:""};
+const st={rush:false,rushDate:"",loc:"",primer:false,cust:null,isNew:false,finish:"Powder coat",mask:"no",inst:"no",photos:[],job:"",lines:[{q:1,d:""}]};
 let customers=[],saving=false;
-const DK="ics-intake-draft-v2",FIELDS=["primerType","colorSel","cust","phone","email","dropper","parts","desc","color","maskNotes","instNotes"];
+const DK="ics-intake-draft-v2",FIELDS=["primerType","colorSel","cust","phone","email","dropper","color","maskNotes","instNotes"];
 
 function newJob(){const d=new Date(),p=n=>String(n).padStart(2,"0");st.job=(st.loc==="Belgrade"?"BEL-":st.loc==="Billings"?"BIL-":"D-")+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+Math.floor(10+Math.random()*90);$("tJob").textContent="Job "+st.job+(st.loc?" · "+st.loc:"")}
 
 /* ---------- draft: survives a reload ---------- */
 function saveDraft(){
   const f={};FIELDS.forEach(id=>f[id]=$(id).value);
-  const base={rush:st.rush,rushDate:st.rushDate,loc:st.loc,primer:st.primer,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,f};
+  const base={rush:st.rush,rushDate:st.rushDate,loc:st.loc,primer:st.primer,t:Date.now(),job:st.job,cust:st.cust,isNew:st.isNew,finish:st.finish,mask:st.mask,inst:st.inst,lines:st.lines,f};
   try{localStorage.setItem(DK,JSON.stringify({...base,photos:st.photos}))}
   catch(e){try{localStorage.setItem(DK,JSON.stringify(base))}catch(x){}}
 }
@@ -251,7 +262,9 @@ function applyToggles(){setSeg("locSeg",st.loc);setSeg("finish",st.finish);setSe
   $("colorWrap").hidden=st.finish==="Sandblast only";$("primerWrap").hidden=st.finish==="Sandblast only";$("primerType").hidden=!st.primer;$("maskNotes").hidden=st.mask!=="yes";$("instNotes").hidden=st.inst!=="yes"}
 function restoreDraft(){try{
   const d=JSON.parse(localStorage.getItem(DK)||"null");if(!d||Date.now()-d.t>12*3600e3)return false;
-  const f=d.f||{};if(!(f.cust||f.desc||f.phone||f.color||(d.photos&&d.photos.length)))return false;
+  const f=d.f||{};const hasLines=Array.isArray(d.lines)&&d.lines.some(l=>l&&l.d);
+  if(!(f.cust||hasLines||f.phone||f.color||(d.photos&&d.photos.length)))return false;
+  if(Array.isArray(d.lines)&&d.lines.length)st.lines=d.lines.map(l=>({q:Math.max(1,parseInt(l.q)||1),d:String(l.d||"")}));drawLines();
   FIELDS.forEach(id=>{if(f[id]!=null)$(id).value=f[id]});
   st.cust=d.cust||null;st.isNew=!!d.isNew;$("custNew").hidden=!st.isNew;
   st.rush=!!d.rush;st.rushDate=d.rushDate||"";
@@ -283,8 +296,11 @@ function tag(){
   const name=$("cust").value.trim(),c=$("color").value.trim();
   $("tCust").textContent=name||"Customer";
   $("tLoc").textContent=st.loc||"—";$("tJob").textContent="Job "+st.job+(st.loc?" · "+st.loc:"");
-  $("tParts").textContent=$("parts").value||"—";
-  $("tDesc").textContent=$("desc").value.trim()||"—";
+  const L=goodLines(),tot=L.reduce((a,l)=>a+l.q,0);
+  $("tParts").textContent=tot?tot+" pcs"+(L.length>1?" · "+L.length+" kinds":""):"—";
+  const td=$("tDesc");td.textContent="";
+  if(L.length)L.forEach(l=>{const x=document.createElement("div");x.textContent=l.q+" × "+l.d;td.appendChild(x)});else td.textContent="—";
+  $("pTotal").textContent=tot?"Total: "+tot+" part"+(tot>1?"s":""):"";
   $("tFinish").textContent=finishText()+(st.finish!=="Sandblast only"&&c?" · "+c:"");
   $("tMask").textContent=st.mask==="yes"?($("maskNotes").value.trim()||"Yes — add details"):"None";
   $("tInst").textContent=st.inst==="yes"?($("instNotes").value.trim()||"Yes — add details"):"None";
@@ -294,7 +310,8 @@ function tag(){
   const miss=[];
   if(!st.loc)miss.push("location");
   if(!name)miss.push("customer");
-  if(!(+$("parts").value>0))miss.push("part count");
+  if(!L.length)miss.push("what's coming in");
+  if(st.lines.some(l=>!l.d.trim())&&st.lines.length>1)miss.push("a part description (or remove the empty line)");
   if(st.finish!=="Sandblast only"&&!c)miss.push("color");
   if(!st.photos.length)miss.push("photo");
   $("missing").textContent=miss.length?"Still needed: "+miss.join(", "):"";
@@ -309,7 +326,6 @@ $("colorSel").addEventListener("change",()=>{syncColor();if($("colorSel").value=
 function seg(g,key){$(g).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st[key]=b.dataset.v;applyToggles();tag()})}
 seg("finish","finish");
 $("locSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;st.loc=b.dataset.v;try{localStorage.setItem(LK,st.loc)}catch(x){}st.job=st.job.replace(/^(D|BIL|BEL)-/,(st.loc==="Belgrade"?"BEL-":"BIL-"));$("tJob").textContent="Job "+st.job;applyToggles();tag()});seg("maskYN","mask");seg("instYN","inst");
-document.querySelectorAll(".stepper button").forEach(b=>b.addEventListener("click",()=>{$("parts").value=Math.max(1,(+$("parts").value||0)+(+b.dataset.d));tag()}));
 
 /* ---------- customer search ---------- */
 const res=$("results");
@@ -350,21 +366,48 @@ const CAT=[
  ["Valve covers","valve covers engine"],["Motorcycle frame / parts","motorcycle frame bike parts"],["Patio furniture","patio table chairs bench bistro furniture"],
  ["Fence panels","fence panels"],["Fire pit","fire pit"],["Grill / smoker","grill smoker bbq"],["Sign","sign signs"],["Light fixtures","light fixtures lamp"],["Tank","tank tanks"]
 ];
-const sugg=$("sugg");
-function lastSeg(v){const i=v.lastIndexOf(",");return{head:i<0?"":v.slice(0,i+1)+" ",seg:(i<0?v:v.slice(i+1)).trim()}}
-function showSugg(){
-  const q=lastSeg($("desc").value).seg.toLowerCase().replace(/^\d+\s*/,"");
-  const hits=q?CAT.filter(([n,k])=>n.toLowerCase().includes(q)||k.split(" ").some(w=>w.startsWith(q))):CAT;
-  sugg.textContent="";if(!hits.length){sugg.hidden=true;return}
-  hits.forEach(([n])=>{const b=document.createElement("button");b.type="button";b.textContent=n;
-    b.addEventListener("mousedown",e=>e.preventDefault());
-    b.addEventListener("click",()=>{const {head,seg}=lastSeg($("desc").value);const qty=(seg.match(/^\d+\s*/)||[""])[0];$("desc").value=head+qty+n;sugg.hidden=true;tag();$("desc").focus()});
-    sugg.appendChild(b)});
-  sugg.hidden=false;
+function goodLines(){return st.lines.filter(l=>l.d.trim()).map(l=>({q:Math.max(1,parseInt(l.q)||1),d:l.d.trim()}))}
+const QOPTS=[];for(let i=1;i<=100;i++)QOPTS.push(i);
+function drawLines(focusIdx){
+  const box=$("lines");box.textContent="";
+  st.lines.forEach((l,i)=>{
+    const row=document.createElement("div");row.className="line";
+    // qty
+    const qw=document.createElement("div");
+    const sel=document.createElement("select");sel.setAttribute("aria-label","Quantity, line "+(i+1));
+    QOPTS.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o)});
+    const oth=document.createElement("option");oth.value="other";oth.textContent="100+…";sel.appendChild(oth);
+    const qi=document.createElement("input");qi.type="number";qi.inputMode="numeric";qi.min="1";qi.className="qtyo";qi.placeholder="How many";
+    const big=l.q>100;sel.value=big?"other":String(l.q);qi.hidden=!big;if(big)qi.value=l.q;
+    sel.addEventListener("change",()=>{if(sel.value==="other"){qi.hidden=false;qi.value="";qi.focus()}else{qi.hidden=true;l.q=+sel.value;tag()}});
+    qi.addEventListener("input",()=>{l.q=Math.max(1,parseInt(qi.value)||1);tag()});
+    qw.append(sel,qi);
+    // description + suggestions
+    const sw=document.createElement("div");sw.className="search";
+    const di=document.createElement("input");di.type="text";di.value=l.d;di.placeholder="Tap to pick: bumper, bracket, wheels…";di.setAttribute("aria-label","Part, line "+(i+1));
+    const sg=document.createElement("div");sg.className="results";sg.hidden=true;
+    const show=()=>{
+      const q=di.value.trim().toLowerCase();
+      const hits=q?CAT.filter(([n,k])=>n.toLowerCase().includes(q)||k.split(" ").some(w=>w.startsWith(q))):CAT;
+      sg.textContent="";if(!hits.length){sg.hidden=true;return}
+      hits.forEach(([n])=>{const b=document.createElement("button");b.type="button";b.textContent=n;
+        b.addEventListener("mousedown",e=>e.preventDefault());
+        b.addEventListener("click",()=>{di.value=n;l.d=n;sg.hidden=true;tag();di.focus();di.setSelectionRange(n.length,n.length)});
+        sg.appendChild(b)});
+      sg.hidden=false;
+    };
+    di.addEventListener("input",()=>{l.d=di.value;show();tag()});
+    di.addEventListener("focus",show);
+    di.addEventListener("blur",()=>setTimeout(()=>{sg.hidden=true},200));
+    sw.append(di,sg);
+    // remove
+    const del=document.createElement("button");del.type="button";del.className="del";del.textContent="✕";del.setAttribute("aria-label","Remove line "+(i+1));
+    del.addEventListener("click",()=>{if(st.lines.length===1){st.lines=[{q:1,d:""}]}else st.lines.splice(i,1);drawLines();tag()});
+    row.append(qw,sw,del);box.appendChild(row);
+    if(focusIdx===i)setTimeout(()=>di.focus(),0);
+  });
 }
-$("desc").addEventListener("input",showSugg);
-$("desc").addEventListener("focus",showSugg);
-$("desc").addEventListener("blur",()=>setTimeout(()=>{sugg.hidden=true},200));
+$("addLine").addEventListener("click",()=>{st.lines.push({q:1,d:""});drawLines(st.lines.length-1);tag()});
 
 /* ---------- photos ---------- */
 const MAXW=1600;
@@ -413,14 +456,14 @@ $("f").addEventListener("submit",async e=>{
   e.preventDefault();tag();if($("go").disabled)return;
   saving=true;tag();setStatus("Saving… (photos take a few seconds)");
   const d={rush:st.rush,rushDate:st.rushDate,location:st.loc,job:st.job,customer:$("cust").value.trim(),qbId:st.cust?st.cust.id:"",phone:$("phone").value.trim(),email:$("email").value.trim(),dropper:$("dropper").value.trim(),
-    parts:$("parts").value,item:$("desc").value.trim(),finish:finishText(),primer:primerOn()?$("primerType").value:"",color:st.finish==="Sandblast only"?"":$("color").value.trim(),
+    parts:goodLines().reduce((a,l)=>a+l.q,0),item:goodLines().map(l=>l.q+" x "+l.d).join(", "),lines:goodLines(),finish:finishText(),primer:primerOn()?$("primerType").value:"",color:st.finish==="Sandblast only"?"":$("color").value.trim(),
     masking:st.mask==="yes",maskNotes:st.mask==="yes"?$("maskNotes").value.trim():"",special:st.inst==="yes",instructions:st.inst==="yes"?$("instNotes").value.trim():"",photos:st.photos};
   try{const r=await api("submit",d);setStatus("✓ Job "+r.job+" logged for "+d.customer+". It goes into QuickBooks and Tudo next.","ok");reset();loadRecent()}
   catch(err){if(err.code==="pin"){lock();setStatus("Enter the shop PIN, then tap Submit again.","bad")}else setStatus("Didn't save — check the Wi-Fi and tap Submit again. Nothing was lost.","bad")}
   saving=false;tag();
 });
 function reset(){
-  FIELDS.forEach(id=>$(id).value="");$("parts").value=1;$("color").hidden=true;
+  FIELDS.forEach(id=>$(id).value="");st.lines=[{q:1,d:""}];drawLines();$("color").hidden=true;
   st.cust=null;st.isNew=false;st.photos=[];st.primer=false;st.rush=false;st.rushDate="";drawRush();try{st.loc=localStorage.getItem(LK)||""}catch(x){}$("primer").checked=false;$("primerType").value="PRIMER-ZINC RICH";st.finish="Powder coat";st.mask="no";st.inst="no";
   $("custNew").hidden=true;custNote("");note("");applyToggles();drawThumbs();newJob();
   try{localStorage.removeItem(DK)}catch(e){}
@@ -445,6 +488,7 @@ function loadRecent(){
 /* ---------- start ---------- */
 try{st.loc=localStorage.getItem(LK)||""}catch(x){}
 newJob();
+drawLines();
 restoreDraft();
 applyToggles();
 drawRush();
